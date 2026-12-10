@@ -269,6 +269,7 @@ input  { font-family: var(--font); }
   letter-spacing: 0;
   text-transform: none;
 }
+#example-note { color: var(--orange2); font-weight: 600; }
 .card-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: visible; }
 
 /* ═══════════════════════════════════════
@@ -287,6 +288,14 @@ input  { font-family: var(--font); }
   font-style: italic;
   margin-top: 2px;
 }
+.field-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.field-foot .field-label { flex: 0 0 auto; }
+.field-foot .field-hint { margin-top: 0; text-align: right; }
 
 /* Segmented toggle (Timed / Fixed Laps) */
 .seg {
@@ -360,7 +369,7 @@ input  { font-family: var(--font); }
 .num-input:focus { border-color: var(--orange); }
 .num-input::-webkit-inner-spin-button,
 .num-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-.num-input::placeholder { color: var(--text3); }
+.num-input::placeholder { color: var(--text3); font-style: italic; }
 
 /* Laps input */
 .laps-input-row {
@@ -387,6 +396,7 @@ input  { font-family: var(--font); }
 }
 .laps-input-row input::-webkit-inner-spin-button,
 .laps-input-row input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.laps-input-row input::placeholder { color: var(--text3); font-style: italic; }
 .laps-unit {
   padding: 0 14px;
   font-size: 13px;
@@ -424,7 +434,7 @@ input  { font-family: var(--font); }
 }
 .value-input::-webkit-inner-spin-button,
 .value-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-.value-input::placeholder { color: var(--text3); }
+.value-input::placeholder { color: var(--text3); font-style: italic; }
 .value-unit {
   display: flex;
   align-items: center;
@@ -1194,7 +1204,10 @@ input  { font-family: var(--font); }
 
       <!-- Race Format -->
       <div class="card card-clip">
-        <div class="card-header">Race Format</div>
+        <div class="card-header">
+          Race Format
+          <span class="card-header-hint" id="example-note">Example race</span>
+        </div>
         <div class="card-body">
 
           <!-- Timed / Fixed Laps toggle -->
@@ -1211,13 +1224,13 @@ input  { font-family: var(--font); }
           <div id="input-timed">
             <div class="dur-input-row">
               <div class="dur-field">
-                <label>HR</label>
-                <input class="num-input" type="number" id="inp-dur-a" min="0" max="99" placeholder="0">
+                <label for="inp-dur-a">HR</label>
+                <input class="num-input" type="number" id="inp-dur-a" inputmode="numeric" min="0" max="99" placeholder="e.g. 0" value="0">
               </div>
               <div class="dur-sep">:</div>
               <div class="dur-field">
-                <label>MIN</label>
-                <input class="num-input" type="number" id="inp-dur-b" min="0" max="59" placeholder="25">
+                <label for="inp-dur-b">MIN</label>
+                <input class="num-input" type="number" id="inp-dur-b" inputmode="numeric" min="0" max="59" placeholder="e.g. 25" value="25">
               </div>
             </div>
           </div>
@@ -1225,8 +1238,8 @@ input  { font-family: var(--font); }
           <!-- Fixed laps input -->
           <div id="input-laps" class="hidden">
             <div class="laps-input-row">
-              <input type="number" id="inp-fixed-laps" min="1" max="9999" placeholder="30">
-              <div class="laps-unit">LAPS</div>
+              <input type="number" id="inp-fixed-laps" inputmode="numeric" min="1" max="9999" placeholder="e.g. 30" value="30">
+              <label class="laps-unit" for="inp-fixed-laps">LAPS</label>
             </div>
           </div>
 
@@ -1254,10 +1267,13 @@ input  { font-family: var(--font); }
         <div class="card-body">
           <div class="field">
             <div class="value-input-wrap">
-              <input class="value-input" type="number" id="inp-fpl" min="0.01" max="30" step="0.01" placeholder="3.5">
+              <input class="value-input" type="number" id="inp-fpl" inputmode="decimal" min="0.01" max="30" step="0.01" placeholder="e.g. 3.5" value="3.5" aria-describedby="hint-fpl">
               <div class="value-unit" id="unit-fpl">L / LAP</div>
             </div>
-            <div class="field-hint">Found in your setup screen or telemetry</div>
+            <div class="field-foot">
+              <label class="field-label" for="inp-fpl">Fuel per lap</label>
+              <div class="field-hint" id="hint-fpl">Example — use your own</div>
+            </div>
           </div>
 
           <!-- Avg lap time (needed for timed race) -->
@@ -1265,13 +1281,13 @@ input  { font-family: var(--font); }
             <div class="field-label">Avg Lap Time</div>
             <div class="dur-input-row">
               <div class="dur-field">
-                <label>M</label>
-                <input class="num-input" type="number" id="inp-lt-m" min="0" max="99" placeholder="1">
+                <label for="inp-lt-m">M</label>
+                <input class="num-input" type="number" id="inp-lt-m" inputmode="numeric" min="0" max="99" placeholder="e.g. 1" value="1">
               </div>
               <div class="dur-sep">:</div>
               <div class="dur-field">
-                <label>SS</label>
-                <input class="num-input" type="number" id="inp-lt-s" min="0" max="59" step="0.001" placeholder="55">
+                <label for="inp-lt-s">SS</label>
+                <input class="num-input" type="number" id="inp-lt-s" inputmode="decimal" min="0" max="59" step="0.001" placeholder="e.g. 55" value="55">
               </div>
             </div>
             <div class="field-hint">Race pace — not qualifying. Used to estimate lap count.</div>
@@ -1284,16 +1300,17 @@ input  { font-family: var(--font); }
         <div class="card-header" id="card-tank-header">Tank Capacity · Optional</div>
         <div class="card-body">
           <div class="field">
+            <label class="field-label" for="inp-tank">Tank capacity</label>
             <div class="value-input-wrap">
-              <input class="value-input" type="number" id="inp-tank" min="1" max="500" step="0.5" placeholder="120">
+              <input class="value-input" type="number" id="inp-tank" inputmode="decimal" min="1" max="500" step="0.5" placeholder="e.g. 120" value="120">
               <div class="value-unit" id="unit-tank">LITRES</div>
             </div>
             <div class="field-hint" id="tank-hint">Optional — warns you if the fuel needed won't fit in the tank</div>
           </div>
           <div class="field hidden" id="field-pitloss">
-            <div class="field-label">Pit Stop Time Loss</div>
+            <label class="field-label" for="inp-pitloss">Pit Stop Time Loss</label>
             <div class="value-input-wrap">
-              <input class="value-input" type="number" id="inp-pitloss" min="0" max="600" step="1" placeholder="30">
+              <input class="value-input" type="number" id="inp-pitloss" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 30" value="30">
               <div class="value-unit">SEC</div>
             </div>
             <div class="field-hint">Total time lost per stop vs staying out. Corrects the lap count in timed races.</div>
@@ -1327,7 +1344,7 @@ input  { font-family: var(--font); }
 
           <!-- Game -->
           <div class="combo-field" id="game-wrap">
-            <div class="combo-label">Game</div>
+            <label class="combo-label" for="game-input">Game</label>
             <div class="combo-input-row">
               <input class="combo-input" id="game-input" type="text"
                 placeholder="e.g. ACC, iRacing, AMS2…"
@@ -1339,7 +1356,7 @@ input  { font-family: var(--font); }
 
           <!-- Car -->
           <div class="combo-field" id="car-wrap">
-            <div class="combo-label">Car</div>
+            <label class="combo-label" for="car-input">Car</label>
             <div class="combo-input-row">
               <input class="combo-input" id="car-input" type="text"
                 placeholder="Search or enter car name…"
@@ -1351,7 +1368,7 @@ input  { font-family: var(--font); }
 
           <!-- Track -->
           <div class="combo-field" id="track-wrap">
-            <div class="combo-label">Track</div>
+            <label class="combo-label" for="track-input">Track</label>
             <div class="combo-input-row">
               <input class="combo-input" id="track-input" type="text"
                 placeholder="Search or enter track name…"
@@ -1562,6 +1579,11 @@ async function init() {
   // Close dropdowns on outside tap
   document.addEventListener('touchstart', closeDdsOnOutside, { passive: true });
   document.addEventListener('mousedown',  closeDdsOnOutside);
+
+  // Example numbers are real values. Mark the ones the user has not edited
+  // yet, and convert fuel/tank if they already prefer gallons.
+  settleExampleDefaults();
+  document.getElementById('page-calc').addEventListener('input', onFormInput);
 }
 
 function closeDdsOnOutside(e) {
@@ -1621,6 +1643,7 @@ function setFormat(f) {
   document.getElementById('input-laps').classList.toggle('hidden',  f==='timed');
   document.getElementById('field-laptime').classList.toggle('hidden', f==='laps');
   document.getElementById('row-extralap').classList.toggle('hidden', f==='laps');
+  hideToast();
 }
 
 // ════════════════════════════════
@@ -1630,6 +1653,7 @@ function toggleExtraLap() { setExtraLap(!extraLap); }
 function setExtraLap(v) {
   extraLap = !!v;
   document.getElementById('switch-extralap').classList.toggle('on', extraLap);
+  clearStaleWarning();
 }
 
 // ════════════════════════════════
@@ -1642,6 +1666,10 @@ function paintUnit() {
   document.getElementById('unit-gal').classList.toggle('active', fuelUnit === 'gal');
   document.getElementById('unit-fpl').textContent  = fuelUnit === 'gal' ? 'GAL / LAP' : 'L / LAP';
   document.getElementById('unit-tank').textContent = fuelUnit === 'gal' ? 'GALLONS'   : 'LITRES';
+  const fpl = document.getElementById('inp-fpl');
+  const tank = document.getElementById('inp-tank');
+  if (fpl)  fpl.placeholder  = fuelUnit === 'gal' ? 'e.g. 0.9' : 'e.g. 3.5';
+  if (tank) tank.placeholder = fuelUnit === 'gal' ? 'e.g. 32'  : 'e.g. 120';
 }
 
 function setUnit(u, convert = true) {
@@ -1666,6 +1694,7 @@ function setUnit(u, convert = true) {
 function stepSafety(d) {
   safetyLaps = Math.max(0, Math.min(10, safetyLaps + d));
   document.getElementById('safety-val').textContent = safetyLaps;
+  clearStaleWarning();
 }
 
 // ════════════════════════════════
@@ -1791,14 +1820,18 @@ function checkCombo(prefill = false) {
   if (prefill && key !== lastPrefillKey) {
     lastPrefillKey = key;
     if (su !== fuelUnit) setUnit(su, false);
-    if (s.fuelPerLap) document.getElementById('inp-fpl').value  = s.fuelPerLap;
-    if (s.tankSize)   document.getElementById('inp-tank').value = s.tankSize;
-    if (s.pitLoss != null && s.pitLoss > 0) document.getElementById('inp-pitloss').value = s.pitLoss;
+    setFromSave('inp-fpl', s.fuelPerLap || null);
+    setFromSave('inp-tank', s.tankSize || null);
+    setFromSave('inp-pitloss', s.pitLoss > 0 ? s.pitLoss : null);
     if (s.safetyLaps != null) { safetyLaps = s.safetyLaps; document.getElementById('safety-val').textContent = safetyLaps; }
     if (s.lapTimeSec) {
-      document.getElementById('inp-lt-m').value = Math.floor(s.lapTimeSec / 60);
-      document.getElementById('inp-lt-s').value = +(s.lapTimeSec % 60).toFixed(3);
+      setFromSave('inp-lt-m', Math.floor(s.lapTimeSec / 60));
+      setFromSave('inp-lt-s', +(s.lapTimeSec % 60).toFixed(3));
+    } else {
+      setFromSave('inp-lt-m', null);
+      setFromSave('inp-lt-s', null);
     }
+    dismissExampleNote();
     toast(`⚡ Loaded: ${car||track}`);
   }
 
@@ -1837,6 +1870,94 @@ function toast(msg, ms=2500) {
   clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), ms);
 }
 
+function hideToast() {
+  const t = document.getElementById('toast');
+  // Drop a stale warning immediately. A fade would leave it sitting on
+  // Copy Summary after a calculation that has already succeeded.
+  t.style.transition = 'none';
+  t.classList.remove('show');
+  t.textContent = '';
+  void t.offsetWidth;
+  t.style.transition = '';
+  clearTimeout(t._t);
+}
+
+function clearStaleWarning() {
+  hideToast();
+  document.getElementById('result-warning').classList.add('hidden');
+}
+
+function onFormInput(e) {
+  if (e.target && e.target.dataset && e.target.dataset.example) {
+    delete e.target.dataset.example;
+    dismissExampleNote();
+  }
+  clearStaleWarning();
+}
+
+function dismissExampleNote() {
+  const note = document.getElementById('example-note');
+  if (note) note.classList.add('hidden');
+  const hint = document.getElementById('hint-fpl');
+  if (hint) hint.textContent = 'Found in your setup screen or telemetry';
+}
+
+function joinFields(names) {
+  if (names.length <= 1) return names[0] || '';
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+}
+
+// Write a saved-combo value. A missing value clears the field only when it
+// still holds an untouched example, so typed numbers and real saves stay put.
+function setFromSave(id, saved) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const has = saved != null && saved !== '';
+  if (has) {
+    el.value = saved;
+    delete el.dataset.example;
+    return;
+  }
+  if (el.dataset.example) {
+    el.value = '';
+    delete el.dataset.example;
+  }
+}
+
+// Litre examples shown on a fresh visit. Gallons are the same race, converted.
+function settleExampleDefaults() {
+  const fplEl  = document.getElementById('inp-fpl');
+  const tankEl = document.getElementById('inp-tank');
+  const fplTarget  = fuelUnit === 'gal' ? +(3.5 / GAL).toFixed(3) : 3.5;
+  const tankTarget = fuelUnit === 'gal' ? +(120 / GAL).toFixed(2) : 120;
+
+  if (fuelUnit === 'gal') {
+    if (fplEl.value === ''  || Math.abs(parseFloat(fplEl.value)  - 3.5) < 0.0005) fplEl.value  = fplTarget;
+    if (tankEl.value === '' || Math.abs(parseFloat(tankEl.value) - 120) < 0.0005) tankEl.value = tankTarget;
+  } else {
+    if (fplEl.value === '')  fplEl.value  = fplTarget;
+    if (tankEl.value === '') tankEl.value = tankTarget;
+  }
+
+  const expect = {
+    'inp-dur-a': 0,
+    'inp-dur-b': 25,
+    'inp-fixed-laps': 30,
+    'inp-fpl': fplTarget,
+    'inp-lt-m': 1,
+    'inp-lt-s': 55,
+    'inp-tank': tankTarget,
+    'inp-pitloss': 30
+  };
+  Object.entries(expect).forEach(([id, n]) => {
+    const el = document.getElementById(id);
+    if (el.value === '') el.value = n;
+    const v = parseFloat(el.value);
+    if (!Number.isNaN(v) && Math.abs(v - n) < 0.0005) el.dataset.example = '1';
+  });
+}
+
 function numPop(id) {
   const el = document.getElementById(id);
   el?.classList.remove('num-pop');
@@ -1848,11 +1969,10 @@ function numPop(id) {
 //  CALCULATE
 // ════════════════════════════════
 function calculate() {
+  hideToast();
   const fpl    = parseFloat(val('inp-fpl'));
   const safety = safetyLaps;
   const u      = uLabel();
-
-  if (!fpl || fpl <= 0) { toast('⚠ Enter fuel per lap'); return; }
 
   const ltM   = parseFloat(val('inp-lt-m')) || 0;
   const ltS   = parseFloat(val('inp-lt-s')) || 0;
@@ -1860,9 +1980,22 @@ function calculate() {
 
   // Tank: required for endurance, optional in sprint (used to warn)
   let tank = parseFloat(val('inp-tank')) || null;
+
+  const missing = [];
+  if (!fpl || fpl <= 0) missing.push('fuel per lap');
+  if (calcMode === 'endurance' && (!tank || tank <= 0)) missing.push('tank capacity');
+  if (raceFormat === 'laps') {
+    if (!parseInt(val('inp-fixed-laps'))) missing.push('number of laps');
+  } else {
+    const hrs0 = parseInt(val('inp-dur-a')) || 0;
+    const min0 = parseInt(val('inp-dur-b')) || 0;
+    if (!(hrs0 * 3600 + min0 * 60)) missing.push('race duration');
+    if (!ltSec) missing.push('average lap time');
+  }
+  if (missing.length) { toast('⚠ Enter ' + joinFields(missing)); return; }
+
   let maxPerFill = null;
   if (calcMode === 'endurance') {
-    if (!tank || tank <= 0) { toast('⚠ Enter tank capacity for Endurance mode'); return; }
     maxPerFill = Math.floor(tank / fpl);
     if (maxPerFill < 1) { toast('⚠ Fuel per lap exceeds tank capacity — check your numbers'); return; }
   }
@@ -1874,7 +2007,6 @@ function calculate() {
 
   if (raceFormat === 'laps') {
     raceLaps = parseInt(val('inp-fixed-laps'));
-    if (!raceLaps) { toast('⚠ Enter number of laps'); return; }
     totalLaps = raceLaps + safety;
     if (calcMode === 'endurance') minStops = Math.max(0, Math.ceil(totalLaps / maxPerFill) - 1);
   } else {
@@ -1882,8 +2014,6 @@ function calculate() {
     const hrs = parseInt(val('inp-dur-a')) || 0;
     const min = parseInt(val('inp-dur-b')) || 0;
     const totalSec = hrs * 3600 + min * 60;
-    if (!totalSec) { toast('⚠ Enter race duration'); return; }
-    if (!ltSec)    { toast('⚠ Enter average lap time'); return; }
 
     // Time in the pits means fewer laps completed, but fewer laps can mean
     // fewer stops — iterate until laps and stops agree.
@@ -2029,6 +2159,7 @@ function clearResults() {
   document.getElementById('btn-save').classList.add('hidden');
   document.getElementById('btn-copy').classList.add('hidden');
   document.getElementById('result-warning').classList.add('hidden');
+  hideToast();
   lastResult = null;
 }
 
@@ -2273,19 +2404,17 @@ function loadCombo(key) {
 
   // Restore extra-lap toggle and pit loss
   if (s.extraLap != null) setExtraLap(s.extraLap);
-  document.getElementById('inp-pitloss').value = s.pitLoss > 0 ? s.pitLoss : '';
+  setFromSave('inp-pitloss', s.pitLoss > 0 ? s.pitLoss : null);
 
-  // Restore duration inputs
-  if (s.raceFormat !== 'laps') {
-    if (s.durHrs != null) document.getElementById('inp-dur-a').value = s.durHrs;
-    if (s.durMin != null) document.getElementById('inp-dur-b').value = s.durMin;
-  } else {
-    if (s.fixedLaps) document.getElementById('inp-fixed-laps').value = s.fixedLaps;
-  }
+  // Restore duration / lap count. Missing values clear untouched examples
+  // only — a number the user typed is left alone.
+  setFromSave('inp-dur-a', s.durHrs != null ? s.durHrs : null);
+  setFromSave('inp-dur-b', s.durMin != null ? s.durMin : null);
+  setFromSave('inp-fixed-laps', s.fixedLaps || null);
 
   // Restore fuel/lap, tank, safety
-  if (s.fuelPerLap) document.getElementById('inp-fpl').value   = s.fuelPerLap;
-  if (s.tankSize)   document.getElementById('inp-tank').value  = s.tankSize;
+  setFromSave('inp-fpl', s.fuelPerLap || null);
+  setFromSave('inp-tank', s.tankSize || null);
   if (s.safetyLaps != null) {
     safetyLaps = s.safetyLaps;
     document.getElementById('safety-val').textContent = safetyLaps;
@@ -2293,9 +2422,13 @@ function loadCombo(key) {
 
   // Restore lap time
   if (s.lapTimeSec) {
-    document.getElementById('inp-lt-m').value = Math.floor(s.lapTimeSec / 60);
-    document.getElementById('inp-lt-s').value = +(s.lapTimeSec % 60).toFixed(3);
+    setFromSave('inp-lt-m', Math.floor(s.lapTimeSec / 60));
+    setFromSave('inp-lt-s', +(s.lapTimeSec % 60).toFixed(3));
+  } else {
+    setFromSave('inp-lt-m', null);
+    setFromSave('inp-lt-s', null);
   }
+  dismissExampleNote();
 
   // Restore game / car / track fields
   if (s.game)  document.getElementById('game-input').value  = s.game;
