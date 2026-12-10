@@ -239,7 +239,7 @@ input  { font-family: var(--font); }
 ═══════════════════════════════════════ */
 .page { display: none; flex: 1; overflow-y: auto; }
 .page.active { display: block; }
-.scroll-area { padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
+.scroll-area { padding: 10px 16px 8px; display: flex; flex-direction: column; gap: 0; }
 /* Room to scroll the last card clear of the pinned Calculate bar */
 #page-calc { padding-bottom: calc(var(--dock-h) + 28px); }
 
@@ -291,21 +291,23 @@ input  { font-family: var(--font); }
    SECTION CARDS
 ═══════════════════════════════════════ */
 .card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--r);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  padding: 14px 0 16px;
   overflow: visible;
   position: relative;
 }
-.card-clip { overflow: hidden; }
+.card-clip { overflow: visible; }
 .card-header {
-  padding: 8px 16px 6px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--border);
+  padding: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -318,7 +320,7 @@ input  { font-family: var(--font); }
   text-transform: none;
 }
 #example-note { color: var(--accent-text); font-weight: 600; }
-.card-body { padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; overflow: visible; }
+.card-body { padding: 0; display: flex; flex-direction: column; gap: 10px; overflow: visible; }
 
 /* ═══════════════════════════════════════
    FORM ELEMENTS
@@ -707,10 +709,10 @@ input  { font-family: var(--font); }
    field above the pinned button instead of letting the dock cover it. */
 @media (max-height: 820px) {
   .header { padding: 8px 20px 4px; }
-  .scroll-area { padding-top: 6px; gap: 6px; }
+  .scroll-area { padding-top: 6px; }
   .mode-opt { padding: 7px 8px; }
-  .card-header { padding: 7px 16px 5px; }
-  .card-body { padding: 8px 16px; gap: 8px; }
+  .card { padding: 10px 0 12px; }
+  .card-body { gap: 8px; }
   .num-input { padding: 5px 4px; }
 }
 
@@ -719,48 +721,51 @@ input  { font-family: var(--font); }
 ═══════════════════════════════════════ */
 .results-card {
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--r);
   overflow: hidden;
+  margin: 4px 0 8px;
   scroll-margin-top: 76px;
   scroll-margin-bottom: calc(var(--dock-h) + var(--tab-h) + 16px);
 }
 .results-header {
-  padding: 14px 16px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-  border-bottom: 1px solid var(--border);
+  padding: 14px 16px 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+  border-bottom: none;
 }
 
-/* Primary result row */
+/* Primary result row — the one strong figure on the board */
 .result-primary {
-  padding: 20px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 2px 16px 16px;
+  border-bottom: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 .result-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-secondary);
 }
 .result-value {
   font-family: var(--mono);
-  font-size: 52px;
+  font-size: 64px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--accent-text);
-  line-height: 1;
-  letter-spacing: -1px;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
 }
 .result-value .result-unit-inline {
   font-size: 22px;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: var(--accent-text);
   margin-left: 4px;
   letter-spacing: 0;
@@ -776,26 +781,28 @@ input  { font-family: var(--font); }
 .result-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--border);
 }
 .result-cell {
-  padding: 16px;
+  padding: 12px 14px 14px;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
 .result-cell:nth-child(even) { border-right: none; }
 .result-cell:nth-last-child(-n+2) { border-bottom: none; }
 .result-cell-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-secondary);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .result-cell-value {
   font-family: var(--mono);
   font-size: 28px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--accent-text);
   line-height: 1;
 }
@@ -823,10 +830,10 @@ input  { font-family: var(--font); }
   border-top: 1px solid var(--border);
 }
 .stint-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-secondary);
   margin-bottom: 8px;
 }
@@ -994,10 +1001,10 @@ input  { font-family: var(--font); }
 }
 .saved-group-header {
   padding: 12px 16px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-secondary);
   background: var(--bg-muted);
   border-bottom: 1px solid var(--border);
@@ -1190,11 +1197,11 @@ input  { font-family: var(--font); }
 .manage-add-btn:active { background: var(--accent-press); }
 .manage-section-title {
   padding: 14px 16px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -1345,7 +1352,7 @@ input  { font-family: var(--font); }
       <!-- Race Format -->
       <div class="card card-clip">
         <div class="card-header">
-          Race Format
+          Race format
           <span class="card-header-hint" id="example-note">Example race</span>
         </div>
         <div class="card-body">
@@ -1389,7 +1396,7 @@ input  { font-family: var(--font); }
       <!-- Fuel Consumption -->
       <div class="card card-clip">
         <div class="card-header">
-          Fuel Consumption
+          Fuel consumption
           <div class="unit-seg">
             <button class="unit-btn active" id="unit-l" onclick="setUnit('L')">L</button>
             <button class="unit-btn" id="unit-gal" onclick="setUnit('gal')">GAL</button>
@@ -1428,7 +1435,7 @@ input  { font-family: var(--font); }
 
       <!-- Tank & Pit Stops (tank optional in Sprint; pit loss Endurance-only) -->
       <div class="card card-clip" id="card-tank">
-        <div class="card-header" id="card-tank-header">Tank Capacity · Optional</div>
+        <div class="card-header" id="card-tank-header">Tank capacity · Optional</div>
         <div class="card-body">
           <div class="field">
             <label class="field-label" for="inp-tank">Tank capacity</label>
@@ -1472,7 +1479,7 @@ input  { font-family: var(--font); }
 
         <!-- Fuel Required — hero -->
         <div class="result-primary">
-          <div class="result-label">Fuel Required</div>
+          <div class="result-label">Fuel required</div>
           <div class="result-value" id="res-fuel">
             —<span class="result-unit-inline">L</span>
           </div>
@@ -1482,7 +1489,7 @@ input  { font-family: var(--font); }
         <!-- Expected Laps (always) + grid extras -->
         <div class="result-grid" id="result-grid">
           <div class="result-cell">
-            <div class="result-cell-label">Expected Laps</div>
+            <div class="result-cell-label">Expected laps</div>
             <div class="result-cell-value" id="res-laps">—</div>
             <div class="result-cell-unit" id="res-laps-sub"></div>
           </div>
@@ -1497,7 +1504,7 @@ input  { font-family: var(--font); }
 
         <!-- Stint bar (endurance) -->
         <div class="stint-section hidden" id="stint-section">
-          <div class="stint-label">Stint Breakdown</div>
+          <div class="stint-label">Stint breakdown</div>
           <div class="stint-bar" id="stint-bar"></div>
           <div class="stint-legend" id="stint-legend"></div>
         </div>
@@ -1508,7 +1515,7 @@ input  { font-family: var(--font); }
            Lives under the results so it isn't between the race inputs and Calculate. -->
       <div class="card" id="card-combo" style="overflow:visible;z-index:10;">
         <div class="card-header">
-          <span>Car · Track · Game <span class="card-header-hint">Optional</span></span>
+          <span>Car · track · game <span class="card-header-hint">Optional</span></span>
           <button class="manage-link" onclick="goManage()">Manage ›</button>
         </div>
         <div class="card-body">
@@ -1766,7 +1773,7 @@ function setCalcMode(m) {
   document.getElementById('mopt-endurance').classList.toggle('active', m==='endurance');
   document.getElementById('field-pitloss').classList.toggle('hidden', m==='sprint');
   document.getElementById('card-tank-header').textContent =
-    m==='sprint' ? 'Tank Capacity · Optional' : 'Tank & Pit Stops';
+    m==='sprint' ? 'Tank capacity · Optional' : 'Tank & pit stops';
   document.getElementById('tank-hint').textContent =
     m==='sprint' ? "Warns you if the fuel needed won't fit in the tank"
                  : 'Found in car spec or setup screen';
@@ -2329,7 +2336,7 @@ function calculate() {
   if (calcMode === 'sprint') {
     grid.innerHTML = `
       <div class="result-cell" style="grid-column:span 2;border-right:none;">
-        <div class="result-cell-label">Expected Laps</div>
+        <div class="result-cell-label">Expected laps</div>
         <div class="result-cell-value" id="res-laps">${raceLaps}</div>
         <div class="result-cell-unit">${lapUnit}</div>
       </div>`;
@@ -2344,22 +2351,22 @@ function calculate() {
       : `${stintFuel}${u} opening stint · last ${stintLapsList[stintLapsList.length - 1]} laps${tankNote}`;
     grid.innerHTML = `
       <div class="result-cell">
-        <div class="result-cell-label">Expected Laps</div>
+        <div class="result-cell-label">Expected laps</div>
         <div class="result-cell-value">${raceLaps}</div>
         <div class="result-cell-unit">race laps</div>
       </div>
       <div class="result-cell">
-        <div class="result-cell-label">Min Pit Stops</div>
+        <div class="result-cell-label">Min pit stops</div>
         <div class="result-cell-value">${minStops}</div>
         <div class="result-cell-unit">${minStops === 1 ? 'stop' : 'stops'}${pitLoss && minStops ? ' · ~' + pitLoss + 's each' : ''}</div>
       </div>
       <div class="result-cell">
-        <div class="result-cell-label">Stint Length</div>
+        <div class="result-cell-label">Stint length</div>
         <div class="result-cell-value">${stintLaps}</div>
         <div class="result-cell-unit">${stintUnit}</div>
       </div>
       <div class="result-cell">
-        <div class="result-cell-label">Fuel Per Stop</div>
+        <div class="result-cell-label">Fuel per stop</div>
         <div class="result-cell-value">${stopAdds.value}</div>
         <div class="result-cell-unit">${stopAdds.unit}</div>
       </div>`;
