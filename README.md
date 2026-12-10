@@ -18,6 +18,7 @@ A simracing fuel & strategy calculator. Works as a PWA — install it to your ho
 - **Copy summary** — one tap copies a plain-text strategy summary for pasting into Discord
 - **Export / Import** — back up and restore saved combos and custom lists as JSON
 - **Fully offline** — self-hosted fonts, no third-party requests; the service worker fetches app updates when online
+- **Light and dark** — follows the phone. One orange accent, readable at a glance
 
 ## Usage
 
