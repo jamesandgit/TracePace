@@ -1247,7 +1247,7 @@ input  { font-family: var(--font); }
           <div class="opt-row" id="row-extralap">
             <div class="opt-row-text">
               <div class="opt-row-label">Extra lap at finish</div>
-              <div class="opt-row-hint">Leader crosses the line as the timer expires</div>
+              <div class="opt-row-hint" id="extralap-hint">Adds a lap only when the leader is on the line as the timer hits zero. Rounding up already counts the lap they finish after the flag.</div>
             </div>
             <div class="switch on" id="switch-extralap" onclick="toggleExtraLap()"></div>
           </div>
@@ -1491,7 +1491,7 @@ const GAL = 3.78541; // litres per US gallon
 let calcMode   = 'sprint';   // sprint | endurance
 let raceFormat = 'timed';    // timed | laps
 let safetyLaps = 1;
-let extraLap   = true;       // timed races: leader takes one more lap after the timer
+let extraLap   = true;       // timed races: +1 only if the leader is on the stripe as the clock hits zero
 let fuelUnit   = 'L';        // L | gal — all values entered/shown in this unit
 let carList    = [];
 let trackList  = [];
@@ -1653,6 +1653,12 @@ function toggleExtraLap() { setExtraLap(!extraLap); }
 function setExtraLap(v) {
   extraLap = !!v;
   document.getElementById('switch-extralap').classList.toggle('on', extraLap);
+  const hint = document.getElementById('extralap-hint');
+  if (hint) {
+    hint.textContent = extraLap
+      ? 'Adds a lap only when the leader is on the line as the timer hits zero. Rounding up already counts the lap they finish after the flag.'
+      : 'Off. Laps are rounded up, which already includes the lap the leader finishes after the timer.';
+  }
   clearStaleWarning();
 }
 
@@ -1965,6 +1971,88 @@ function numPop(id) {
   el?.classList.add('num-pop');
 }
 
+// Within 1ms of a whole number of laps the leader is on the stripe as the
+// clock hits zero. Lap time is entered to 0.001s, so this only catches a
+// real dead heat (and binary-float noise around one), not a normal partial lap.
+const STRIPE_EPS = 0.001;
+
+function leaderOnStripe(greenSec, lapSec) {
+  if (!(lapSec > 0) || !(greenSec > 0)) return false;
+  const nearest = Math.round(greenSec / lapSec);
+  return nearest >= 1 && Math.abs(greenSec - nearest * lapSec) <= STRIPE_EPS;
+}
+
+// Laps the leader finishes. Rounding up already counts the lap in progress
+// when the timer hits zero — that crossing is the checkered flag, not an
+// extra lap on top of it. addStripeLap counts one more only on a dead heat.
+function timedRaceLaps(greenSec, lapSec, addStripeLap) {
+  if (!(lapSec > 0) || !(greenSec > 0)) return 1;
+  if (leaderOnStripe(greenSec, lapSec)) {
+    const whole = Math.round(greenSec / lapSec);
+    return Math.max(1, whole + (addStripeLap ? 1 : 0));
+  }
+  return Math.max(1, Math.ceil(greenSec / lapSec));
+}
+
+// First stints take the longer share; the last stint keeps whatever is left.
+// That is the split the stint bar draws, so the summary must use this list.
+function stintLapList(totalLaps, numStints) {
+  const n = Math.max(1, numStints | 0);
+  const total = Math.max(0, totalLaps | 0);
+  if (n === 1) return [total];
+  const each = Math.ceil(total / n);
+  const laps = [];
+  let left = total;
+  for (let i = 0; i < n; i++) {
+    const take = i === n - 1 ? left : Math.min(each, Math.max(0, left));
+    laps.push(take);
+    left -= take;
+  }
+  return laps;
+}
+
+function describeStints(laps) {
+  if (!laps.length) return '';
+  if (laps.every(n => n === laps[0])) return `${laps.length} × ${laps[0]} laps`;
+  return laps.join(' + ') + ' laps';
+}
+
+// Fuel added at a stop is the next stint's fuel (the car arrives empty and
+// is filled for the stint it is about to run). Not every stop matches the
+// opening stint when the last one is shorter.
+function describeStopAdds(stopFuels, u) {
+  if (!stopFuels.length) return { value: '—', unit: 'no stops needed', summary: '' };
+  const fmt = n => String(n);
+  if (stopFuels.every(f => f === stopFuels[0])) {
+    const n = fmt(stopFuels[0]);
+    const unit = stopFuels.length === 1 ? `${u} to add at the stop` : `${u} to add each stop`;
+    return { value: n, unit, summary: `add ${n}${u}/stop` };
+  }
+  const opening = stopFuels[0];
+  const last = stopFuels[stopFuels.length - 1];
+  const onlyLastDiffers = stopFuels.slice(0, -1).every(f => f === opening);
+  if (onlyLastDiffers && stopFuels.length === 2) {
+    return {
+      value: fmt(opening),
+      unit: `${u} then ${fmt(last)}${u}`,
+      summary: `add ${fmt(opening)}${u} then ${fmt(last)}${u}`
+    };
+  }
+  if (onlyLastDiffers) {
+    const fullCount = stopFuels.length - 1;
+    return {
+      value: fmt(opening),
+      unit: `${u} × ${fullCount} · last stop ${fmt(last)}${u}`,
+      summary: `add ${fmt(opening)}${u} × ${fullCount}, then ${fmt(last)}${u}`
+    };
+  }
+  return {
+    value: stopFuels.map(fmt).join('·'),
+    unit: `${u} at each stop`,
+    summary: `add ${stopFuels.map(f => fmt(f) + u).join(' + ')}`
+  };
+}
+
 // ════════════════════════════════
 //  CALCULATE
 // ════════════════════════════════
@@ -2001,14 +2089,16 @@ function calculate() {
   }
 
   const pitLoss = calcMode === 'endurance' ? Math.max(0, parseFloat(val('inp-pitloss')) || 0) : 0;
-  const bonus   = raceFormat === 'timed' && extraLap ? 1 : 0;
 
-  let raceLaps, totalLaps, minStops = 0;
+  let raceLaps, totalLaps, minStops = 0, stripeLap = false;
+
+  const stopsFor = (raceCount) => calcMode === 'endurance'
+    ? Math.max(0, Math.ceil((raceCount + safety) / maxPerFill) - 1) : 0;
 
   if (raceFormat === 'laps') {
     raceLaps = parseInt(val('inp-fixed-laps'));
     totalLaps = raceLaps + safety;
-    if (calcMode === 'endurance') minStops = Math.max(0, Math.ceil(totalLaps / maxPerFill) - 1);
+    minStops = stopsFor(raceLaps);
   } else {
     // Timed — HR : MIN inputs
     const hrs = parseInt(val('inp-dur-a')) || 0;
@@ -2016,34 +2106,46 @@ function calculate() {
     const totalSec = hrs * 3600 + min * 60;
 
     // Time in the pits means fewer laps completed, but fewer laps can mean
-    // fewer stops — iterate until laps and stops agree.
+    // fewer stops — iterate until laps and stops agree. The stripe bonus is
+    // applied after that, and only if the leader is still on the line.
     let stops = 0;
-    for (let i = 0; i < 10; i++) {
-      raceLaps  = Math.max(1, Math.ceil((totalSec - stops * pitLoss) / ltSec)) + bonus;
-      totalLaps = raceLaps + safety;
-      const next = calcMode === 'endurance'
-        ? Math.max(0, Math.ceil(totalLaps / maxPerFill) - 1) : 0;
+    for (let i = 0; i < 12; i++) {
+      raceLaps = timedRaceLaps(totalSec - stops * pitLoss, ltSec, false);
+      const next = stopsFor(raceLaps);
       if (next === stops) break;
       stops = next;
     }
+    if (extraLap && leaderOnStripe(totalSec - stops * pitLoss, ltSec)) {
+      const withBonus = raceLaps + 1;
+      const bonusStops = stopsFor(withBonus);
+      const greenBonus = totalSec - bonusStops * pitLoss;
+      const base = timedRaceLaps(greenBonus, ltSec, false);
+      if (leaderOnStripe(greenBonus, ltSec) && base + 1 === withBonus && stopsFor(withBonus) === bonusStops) {
+        raceLaps = withBonus;
+        stops = bonusStops;
+        stripeLap = true;
+      }
+    }
+    totalLaps = raceLaps + safety;
     minStops = stops;
   }
 
   const totalFuel = +(totalLaps * fpl).toFixed(2);
 
-  let numStints = 1, stintLaps = totalLaps, stintFuel = totalFuel;
-  if (calcMode === 'endurance') {
-    numStints = minStops + 1;
-    stintLaps = Math.ceil(totalLaps / numStints);
-    stintFuel = +(stintLaps * fpl).toFixed(2);
-  }
+  const numStints = calcMode === 'endurance' ? minStops + 1 : 1;
+  const stintLapsList = stintLapList(totalLaps, numStints);
+  const stintFuels = stintLapsList.map(n => +(n * fpl).toFixed(2));
+  const stintLaps = stintLapsList[0];
+  const stintFuel = stintFuels[0];
+  const stopAdds = describeStopAdds(stintFuels.slice(1), u);
 
   // Capture duration inputs for saving
   const durHrs = parseInt(val('inp-dur-a')) || 0;
   const durMin = parseInt(val('inp-dur-b')) || 0;
   const fixedLaps = parseInt(val('inp-fixed-laps')) || 0;
 
-  lastResult = { fpl, safety, raceLaps, totalLaps, totalFuel, minStops, numStints, stintLaps, stintFuel, tank, ltSec,
+  lastResult = { fpl, safety, raceLaps, totalLaps, totalFuel, minStops, numStints, stintLaps, stintFuel, stintLapsList,
+    stopSummary: stopAdds.summary, stripeLap, tank, ltSec,
     raceFormat, durHrs, durMin, fixedLaps, calcMode, pitLoss,
     extraLap: raceFormat === 'timed' ? extraLap : false, unit: fuelUnit };
 
@@ -2056,10 +2158,28 @@ function calculate() {
   fuelEl.innerHTML = `${totalFuel}<span class="result-unit-inline">${u === 'gal' ? 'GAL' : 'L'}</span>`;
   numPop('res-fuel');
 
-  // Sub label
-  document.getElementById('res-fuel-sub').textContent =
-    `${totalLaps} laps × ${fpl}${u}/lap` + (safety > 0 ? ` (${raceLaps} race + ${safety} safety)` : '')
-    + (bonus ? ' · incl. extra lap at finish' : '');
+  // Sub label — the equation is written out so race laps and fuel laps can't be confused.
+  let fuelSub = safety > 0
+    ? `${raceLaps} race + ${safety} safety = ${totalLaps} laps × ${fpl}${u}/lap`
+    : `${totalLaps} laps × ${fpl}${u}/lap`;
+  if (raceFormat === 'timed') {
+    fuelSub += stripeLap
+      ? ' · +1 lap, on the line as the timer hit zero'
+      : ' · includes the lap finished after the timer';
+  }
+  document.getElementById('res-fuel-sub').textContent = fuelSub;
+
+  // Expected Laps is the race distance. Safety laps are fuel only, so the
+  // line under the number must describe that same count.
+  let lapUnit = 'race laps';
+  if (raceFormat === 'timed' && stripeLap) {
+    lapUnit = 'race laps · +1, on the line as the timer hit zero';
+  } else if (raceFormat === 'timed') {
+    lapUnit = 'race laps · lap after the timer included';
+  }
+  if (calcMode === 'sprint' && safety > 0) {
+    lapUnit += safety === 1 ? ' · 1 safety lap is fuel only' : ` · ${safety} safety laps are fuel only`;
+  }
 
   // Result grid
   const grid = document.getElementById('result-grid');
@@ -2068,16 +2188,24 @@ function calculate() {
       <div class="result-cell" style="grid-column:span 2;border-right:none;">
         <div class="result-cell-label">Expected Laps</div>
         <div class="result-cell-value" id="res-laps">${raceLaps}</div>
-        <div class="result-cell-unit">${raceLaps} race laps + ${safety} safety × ${fpl}${u}/lap</div>
+        <div class="result-cell-unit">${lapUnit}</div>
       </div>`;
     document.getElementById('result-summary').classList.add('hidden');
     document.getElementById('stint-section').classList.add('hidden');
   } else {
+    const sameStints = stintLapsList.every(n => n === stintLapsList[0]);
+    const tankLaps = tank ? Math.floor(tank / fpl) : null;
+    const tankNote = tankLaps != null ? ` — full tank: ${tankLaps} laps` : '';
+    const stintUnit = sameStints
+      ? `${stintFuel}${u} per stint${tankNote}`
+      : `${stintFuel}${u} opening stint · last ${stintLapsList[stintLapsList.length - 1]} laps${tankNote}`;
+    const endLapUnit = stripeLap ? 'race laps · +1 on the line' : 'race laps';
+
     grid.innerHTML = `
       <div class="result-cell">
         <div class="result-cell-label">Expected Laps</div>
         <div class="result-cell-value">${raceLaps}</div>
-        <div class="result-cell-unit">race laps</div>
+        <div class="result-cell-unit">${endLapUnit}</div>
       </div>
       <div class="result-cell">
         <div class="result-cell-label">Min Pit Stops</div>
@@ -2087,22 +2215,21 @@ function calculate() {
       <div class="result-cell">
         <div class="result-cell-label">Stint Length</div>
         <div class="result-cell-value">${stintLaps}</div>
-        <div class="result-cell-unit">${stintFuel}${u} per stint${tank ? ' — full tank: ' + Math.floor(tank/fpl) + ' laps' : ''}</div>
+        <div class="result-cell-unit">${stintUnit}</div>
       </div>
       <div class="result-cell">
         <div class="result-cell-label">Fuel Per Stop</div>
-        <div class="result-cell-value">${minStops > 0 ? stintFuel : '—'}</div>
-        <div class="result-cell-unit">${minStops > 0 ? u + ' to add each stop' : 'no stops needed'}</div>
+        <div class="result-cell-value">${stopAdds.value}</div>
+        <div class="result-cell-unit">${stopAdds.unit}</div>
       </div>`;
 
-    // Summary strip
+    // Summary strip — stint text is the actual split, same as the bar.
     const sumEl = document.getElementById('result-summary');
-    sumEl.innerHTML = `<strong>${totalLaps} laps</strong> &nbsp;·&nbsp; <strong>${totalFuel}${u} total</strong> &nbsp;·&nbsp; <strong>${minStops} stop${minStops!==1?'s':''}</strong> &nbsp;·&nbsp; <strong>${numStints} × ${stintLaps} laps</strong>`
-      + (minStops > 0 ? ` &nbsp;·&nbsp; <strong>add ~${stintFuel}${u}/stop</strong>` : '');
+    sumEl.innerHTML = `<strong>${totalLaps} laps</strong> &nbsp;·&nbsp; <strong>${totalFuel}${u} total</strong> &nbsp;·&nbsp; <strong>${minStops} stop${minStops!==1?'s':''}</strong> &nbsp;·&nbsp; <strong>${describeStints(stintLapsList)}</strong>`
+      + (stopAdds.summary ? ` &nbsp;·&nbsp; <strong>${stopAdds.summary}</strong>` : '');
     sumEl.classList.remove('hidden');
 
-    // Stint bar
-    renderStintBar(numStints, stintLaps, totalLaps, fpl);
+    renderStintBar(stintLapsList, fpl);
   }
 
   // Sprint warning when the fuel needed exceeds the (optional) tank
@@ -2127,15 +2254,17 @@ function calculate() {
 // ════════════════════════════════
 const SCOL = ['#e8421a','#ff6b35','#c03010','#ff8850','#a02008','#ffa070'];
 
-function renderStintBar(n, sLaps, total, fpl) {
+function renderStintBar(lapsList, fpl) {
   const bar = document.getElementById('stint-bar');
   const leg = document.getElementById('stint-legend');
   bar.innerHTML = ''; leg.innerHTML = '';
   document.getElementById('stint-section').classList.remove('hidden');
 
   const u = uLabel();
+  const total = lapsList.reduce((a, b) => a + b, 0) || 1;
+  const n = lapsList.length;
   for (let i = 0; i < n; i++) {
-    const laps = (i === n-1) ? total - sLaps*(n-1) : sLaps;
+    const laps = lapsList[i];
     const fuel = +(laps*fpl).toFixed(1);
     const pct  = (laps/total*100).toFixed(1);
     const col  = SCOL[i % SCOL.length];
@@ -2182,9 +2311,11 @@ function copySummary() {
     `Fuel: ${r.totalFuel}${u} — ${r.totalLaps} laps × ${r.fpl}${u}/lap (${r.raceLaps} race + ${r.safety} safety)`
   ];
   if (r.calcMode === 'endurance') {
-    lines.push(`Stops: ${r.minStops} · ${r.numStints} stint${r.numStints !== 1 ? 's' : ''} × ${r.stintLaps} laps`
-      + (r.minStops > 0 ? ` · add ~${r.stintFuel}${u}/stop` : ''));
+    const stintText = describeStints(r.stintLapsList || [r.stintLaps]);
+    lines.push(`Stops: ${r.minStops} · ${stintText}`
+      + (r.stopSummary ? ` · ${r.stopSummary}` : ''));
   }
+  if (r.stripeLap) lines[2] += ' · +1 lap, on the line as the timer hit zero';
   const text = lines.join('\n');
 
   const fallback = () => {
