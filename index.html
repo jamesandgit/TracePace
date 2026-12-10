@@ -191,16 +191,14 @@ input  { font-family: var(--font); }
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
-.header-mode {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent-text);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  background: var(--bg-accent);
-  border: 1px solid var(--accent);
-  border-radius: 20px;
-  padding: 5px 14px;
+
+/* Line icons. One viewBox, one stroke. Colour follows the text. */
+.ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex: none;
 }
 
 /* ═══════════════════════════════════════
@@ -234,7 +232,7 @@ input  { font-family: var(--font); }
   transition: color 0.15s;
 }
 .tab-item.active { color: var(--accent-text); }
-.tab-icon { font-size: 20px; line-height: 1; }
+.tab-item .ico { width: 22px; height: 22px; }
 
 /* ═══════════════════════════════════════
    PAGE CONTENT
@@ -281,6 +279,13 @@ input  { font-family: var(--font); }
   color: var(--on-accent);
 }
 .mode-opt.active small { color: var(--on-accent); }
+.mode-opt-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.mode-opt .ico { width: 18px; height: 18px; }
 
 /* ═══════════════════════════════════════
    SECTION CARDS
@@ -584,7 +589,6 @@ input  { font-family: var(--font); }
 .combo-input::placeholder { color: var(--text-tertiary); opacity: 1; }
 .combo-arrow {
   padding: 0 14px;
-  font-size: 12px;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -592,6 +596,7 @@ input  { font-family: var(--font); }
   cursor: pointer;
   user-select: none;
 }
+.combo-arrow .ico { width: 16px; height: 16px; }
 .combo-dropdown {
   position: absolute;
   top: calc(100% + 2px);
@@ -644,7 +649,11 @@ input  { font-family: var(--font); }
   color: var(--ok);
   letter-spacing: 1px;
   text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
+.saved-banner-title .ico { width: 14px; height: 14px; }
 .saved-banner-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -867,7 +876,11 @@ input  { font-family: var(--font); }
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
+.result-warning .ico { width: 18px; height: 18px; margin-top: 1px; }
 
 /* Copy summary button */
 .copy-btn {
@@ -882,7 +895,12 @@ input  { font-family: var(--font); }
   letter-spacing: 1.5px;
   text-transform: uppercase;
   transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
+.copy-btn .ico { width: 16px; height: 16px; }
 .copy-btn:active { background: var(--bg-muted); }
 
 /* Save button */
@@ -924,6 +942,21 @@ input  { font-family: var(--font); }
   align-items: center;
   gap: 10px;
 }
+.saved-search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.saved-search-box > .ico {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
 .saved-search {
   flex: 1;
   background: var(--bg-input);
@@ -941,6 +974,7 @@ input  { font-family: var(--font); }
 }
 .saved-search:focus { border-color: var(--accent-text); }
 .saved-search::placeholder { color: var(--text-tertiary); opacity: 1; }
+.saved-search-box .saved-search { width: 100%; padding-left: 36px; }
 .saved-search::-webkit-search-cancel-button {
   -webkit-appearance: none;
   height: 18px; width: 18px;
@@ -1012,7 +1046,11 @@ input  { font-family: var(--font); }
   border-radius: 20px;
   padding: 3px 10px;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
+.mode-pill .ico { width: 12px; height: 12px; }
 .pill-sprint {
   background: var(--bg-accent);
   color: var(--accent-text);
@@ -1062,7 +1100,12 @@ input  { font-family: var(--font); }
   text-transform: uppercase;
   text-align: center;
   transition: all 0.12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
+.action-btn .ico { width: 14px; height: 14px; }
 .action-load {
   background: var(--bg-accent);
   color: var(--accent-text);
@@ -1081,7 +1124,13 @@ input  { font-family: var(--font); }
   text-align: center;
   color: var(--text-tertiary);
 }
-.empty-saved .empty-icon { font-size: 48px; opacity: 0.85; margin-bottom: 16px; }
+.empty-saved .empty-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--text-tertiary);
+}
+.empty-saved .empty-icon .ico { width: 48px; height: 48px; }
 .empty-saved p { font-size: 14px; line-height: 1.6; }
 
 /* ═══════════════════════════════════════
@@ -1148,7 +1197,11 @@ input  { font-family: var(--font); }
   color: var(--text-secondary);
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+.manage-section-title .ico { width: 16px; height: 16px; }
 
 /* ═══════════════════════════════════════
    TOAST
@@ -1172,7 +1225,11 @@ input  { font-family: var(--font); }
   z-index: 1000;
   max-width: calc(100vw - 32px);
   text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+#toast .ico { width: 16px; height: 16px; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ═══════════════════════════════════════
@@ -1202,6 +1259,55 @@ input  { font-family: var(--font); }
 </head>
 <body>
 
+<div class="icon-templates" hidden>
+<template id="i-flag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+    <line x1="4" x2="4" y1="22" y2="15"/></svg></template>
+<template id="i-timer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="10" x2="14" y1="2" y2="2"/>
+    <line x1="12" x2="12" y1="2" y2="5"/>
+    <circle cx="12" cy="14" r="8"/>
+    <polyline points="12 10 12 14 15 16"/></svg></template>
+<template id="i-fuel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" x2="15" y1="22" y2="22"/>
+    <line x1="4" x2="14" y1="9" y2="9"/>
+    <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/>
+    <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg></template>
+<template id="i-list"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="8" x2="21" y1="6" y2="6"/>
+    <line x1="8" x2="21" y1="12" y2="12"/>
+    <line x1="8" x2="21" y1="18" y2="18"/>
+    <line x1="3" x2="3.01" y1="6" y2="6"/>
+    <line x1="3" x2="3.01" y1="12" y2="12"/>
+    <line x1="3" x2="3.01" y1="18" y2="18"/></svg></template>
+<template id="i-gear"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+    <circle cx="12" cy="12" r="3"/></svg></template>
+<template id="i-bolt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></template>
+<template id="i-alert"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+    <line x1="12" x2="12" y1="9" y2="13"/>
+    <line x1="12" x2="12.01" y1="17" y2="17"/></svg></template>
+<template id="i-check"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></template>
+<template id="i-search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/>
+    <path d="m21 21-4.3-4.3"/></svg></template>
+<template id="i-download"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" x2="12" y1="15" y2="3"/></svg></template>
+<template id="i-upload"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="17 8 12 3 7 8"/>
+    <line x1="12" x2="12" y1="3" y2="15"/></svg></template>
+<template id="i-x"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/>
+    <path d="m6 6 12 12"/></svg></template>
+<template id="i-car"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+    <circle cx="7" cy="17" r="2"/>
+    <circle cx="17" cy="17" r="2"/></svg></template>
+<template id="i-pin"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/>
+    <circle cx="12" cy="10" r="3"/></svg></template>
+<template id="i-gamepad"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="6" x2="10" y1="11" y2="11"/>
+    <line x1="8" x2="8" y1="9" y2="13"/>
+    <line x1="15" x2="15.01" y1="12" y2="12"/>
+    <line x1="18" x2="18.01" y1="10" y2="10"/>
+    <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></template>
+<template id="i-copy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></template>
+<template id="i-chevron"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></template>
+</div>
+
 <div class="app">
 
   <!-- ── Header ── -->
@@ -1212,7 +1318,6 @@ input  { font-family: var(--font); }
         <div class="logo-tag">Fuel Strategy</div>
       </div>
     </div>
-    <div class="header-mode" id="header-mode">Sprint</div>
   </header>
 
   <!-- ══════════════════════════════════
@@ -1224,11 +1329,15 @@ input  { font-family: var(--font); }
       <!-- Sprint / Endurance -->
       <div class="mode-toggle">
         <div class="mode-opt active" id="mopt-sprint" onclick="setCalcMode('sprint')">
-          ⚡ Sprint
+          <span class="mode-opt-name"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+    <line x1="4" x2="4" y1="22" y2="15"/></svg>Sprint</span>
           <small>Single stint</small>
         </div>
         <div class="mode-opt" id="mopt-endurance" onclick="setCalcMode('endurance')">
-          ⏱ Endurance
+          <span class="mode-opt-name"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="10" x2="14" y1="2" y2="2"/>
+    <line x1="12" x2="12" y1="2" y2="5"/>
+    <circle cx="12" cy="14" r="8"/>
+    <polyline points="12 10 12 14 15 16"/></svg>Endurance</span>
           <small>Pit strategy</small>
         </div>
       </div>
@@ -1411,7 +1520,7 @@ input  { font-family: var(--font); }
               <input class="combo-input" id="game-input" type="text"
                 placeholder="e.g. ACC, iRacing, AMS2…"
                 oninput="filterCombo('game')" onfocus="openDd('game')" onkeydown="ddKey(event,'game')" autocomplete="off">
-              <div class="combo-arrow" onclick="toggleDd('game')">▾</div>
+              <div class="combo-arrow" onclick="toggleDd('game')" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></div>
             </div>
             <div class="combo-dropdown" id="game-dd"></div>
           </div>
@@ -1423,7 +1532,7 @@ input  { font-family: var(--font); }
               <input class="combo-input" id="car-input" type="text"
                 placeholder="Search or enter car name…"
                 oninput="filterCombo('car')" onfocus="openDd('car')" onkeydown="ddKey(event,'car')" autocomplete="off">
-              <div class="combo-arrow" onclick="toggleDd('car')">▾</div>
+              <div class="combo-arrow" onclick="toggleDd('car')" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></div>
             </div>
             <div class="combo-dropdown" id="car-dd"></div>
           </div>
@@ -1435,14 +1544,14 @@ input  { font-family: var(--font); }
               <input class="combo-input" id="track-input" type="text"
                 placeholder="Search or enter track name…"
                 oninput="filterCombo('track')" onfocus="openDd('track')" onkeydown="ddKey(event,'track')" autocomplete="off">
-              <div class="combo-arrow" onclick="toggleDd('track')">▾</div>
+              <div class="combo-arrow" onclick="toggleDd('track')" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></div>
             </div>
             <div class="combo-dropdown" id="track-dd"></div>
           </div>
 
           <!-- Saved combo banner -->
           <div class="saved-banner" id="saved-banner">
-            <div class="saved-banner-title">⚡ Saved data found — fields pre-filled</div>
+            <div class="saved-banner-title"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Saved data found — fields pre-filled</div>
             <div class="saved-banner-grid" id="saved-banner-grid"></div>
           </div>
 
@@ -1451,7 +1560,8 @@ input  { font-family: var(--font); }
 
       <!-- Save + copy buttons (shown after calculate) -->
       <button class="save-btn hidden" id="btn-save" onclick="saveCombo()">SAVE THIS COMBO</button>
-      <button class="copy-btn hidden" id="btn-copy" onclick="copySummary()">⧉ Copy Summary</button>
+      <button class="copy-btn hidden" id="btn-copy" onclick="copySummary()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy Summary</button>
 
     </div><!-- /scroll-area -->
 
@@ -1477,15 +1587,24 @@ input  { font-family: var(--font); }
   <!-- ── Bottom Tab Bar ── -->
   <nav class="tab-bar">
     <button class="tab-item active" id="tab-calc" onclick="goTab('calc')">
-      <span class="tab-icon">⛽</span>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="3" x2="15" y1="22" y2="22"/>
+    <line x1="4" x2="14" y1="9" y2="9"/>
+    <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/>
+    <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>
       Calculator
     </button>
     <button class="tab-item" id="tab-saved" onclick="goTab('saved')">
-      <span class="tab-icon">📋</span>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="8" x2="21" y1="6" y2="6"/>
+    <line x1="8" x2="21" y1="12" y2="12"/>
+    <line x1="8" x2="21" y1="18" y2="18"/>
+    <line x1="3" x2="3.01" y1="6" y2="6"/>
+    <line x1="3" x2="3.01" y1="12" y2="12"/>
+    <line x1="3" x2="3.01" y1="18" y2="18"/></svg>
       Saved
     </button>
     <button class="tab-item" id="tab-manage" onclick="goTab('manage')">
-      <span class="tab-icon">⚙️</span>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+    <circle cx="12" cy="12" r="3"/></svg>
       Manage
     </button>
   </nav>
@@ -1645,7 +1764,6 @@ function setCalcMode(m) {
   calcMode = m;
   document.getElementById('mopt-sprint').classList.toggle('active', m==='sprint');
   document.getElementById('mopt-endurance').classList.toggle('active', m==='endurance');
-  document.getElementById('header-mode').textContent = m==='sprint' ? 'Sprint' : 'Endurance';
   document.getElementById('field-pitloss').classList.toggle('hidden', m==='sprint');
   document.getElementById('card-tank-header').textContent =
     m==='sprint' ? 'Tank Capacity · Optional' : 'Tank & Pit Stops';
@@ -1858,7 +1976,7 @@ function checkCombo(prefill = false) {
       setFromSave('inp-lt-s', null);
     }
     dismissExampleNote();
-    toast(`⚡ Loaded: ${car||track}`);
+    toast(`Loaded: ${car||track}`, 2500, 'bolt');
     // Inputs sit above this card — bring the filled fuel field into view.
     scrollIntoAppView(document.getElementById('inp-fpl'));
   }
@@ -1892,9 +2010,17 @@ function esc(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function toast(msg, ms=2500) {
+function icon(name) {
+  const tpl = document.getElementById('i-' + name);
+  return tpl ? tpl.innerHTML.trim() : '';
+}
+
+function toast(msg, ms=2500, iconName) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
+  t.replaceChildren();
+  if (iconName) t.insertAdjacentHTML('afterbegin', icon(iconName));
+  t.append(document.createTextNode(msg));
+  t.classList.add('show');
   clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), ms);
 }
 
@@ -2104,12 +2230,12 @@ function calculate() {
     if (!(hrs0 * 3600 + min0 * 60)) missing.push('race duration');
     if (!ltSec) missing.push('average lap time');
   }
-  if (missing.length) { toast('⚠ Enter ' + joinFields(missing)); return; }
+  if (missing.length) { toast('Enter ' + joinFields(missing), 2500, 'alert'); return; }
 
   let maxPerFill = null;
   if (calcMode === 'endurance') {
     maxPerFill = Math.floor(tank / fpl);
-    if (maxPerFill < 1) { toast('⚠ Fuel per lap exceeds tank capacity — check your numbers'); return; }
+    if (maxPerFill < 1) { toast('Fuel per lap exceeds tank capacity — check your numbers', 2500, 'alert'); return; }
   }
 
   const pitLoss = calcMode === 'endurance' ? Math.max(0, parseFloat(val('inp-pitloss')) || 0) : 0;
@@ -2250,7 +2376,7 @@ function calculate() {
   // Sprint warning when the fuel needed exceeds the (optional) tank
   const warnEl = document.getElementById('result-warning');
   if (calcMode === 'sprint' && tank && totalFuel > tank) {
-    warnEl.textContent = `⚠ You need ${totalFuel}${u} but the tank holds ${tank}${u} — plan a fuel stop, or switch to Endurance mode for a pit strategy.`;
+    warnEl.innerHTML = icon('alert') + `You need ${totalFuel}${u} but the tank holds ${tank}${u} — plan a fuel stop, or switch to Endurance mode for a pit strategy.`;
     warnEl.classList.remove('hidden');
   } else {
     warnEl.classList.add('hidden');
@@ -2355,14 +2481,14 @@ function copySummary() {
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); toast('✓ Copied to clipboard'); }
-    catch { toast('⚠ Copy failed'); }
+    try { document.execCommand('copy'); toast('Copied to clipboard', 2500, 'check'); }
+    catch { toast('Copy failed', 2500, 'alert'); }
     ta.remove();
   };
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text)
-      .then(() => toast('✓ Copied to clipboard'))
+      .then(() => toast('Copied to clipboard', 2500, 'check'))
       .catch(fallback);
   } else {
     fallback();
@@ -2376,8 +2502,8 @@ function saveCombo() {
   const game  = val('game-input');
   const car   = val('car-input');
   const track = val('track-input');
-  if (!car && !track) { toast('⚠ Select at least a car or track'); return; }
-  if (!lastResult)    { toast('⚠ Calculate first'); return; }
+  if (!car && !track) { toast('Select at least a car or track', 2500, 'alert'); return; }
+  if (!lastResult)    { toast('Calculate first', 2500, 'alert'); return; }
 
   const sessions = lsGet(LS_SESSIONS) || {};
   const key = mkKey(game, car, track, calcMode);
@@ -2405,7 +2531,7 @@ function saveCombo() {
   };
   lsSet(LS_SESSIONS, sessions);
   lastPrefillKey = key; // this combo's values are now the current inputs
-  toast(`✓ Saved: ${[game,car,track].filter(Boolean).join(' — ')}`);
+  toast(`Saved: ${[game,car,track].filter(Boolean).join(' — ')}`, 2500, 'check');
 }
 
 // ════════════════════════════════
@@ -2418,7 +2544,7 @@ function renderSaved() {
 
   if (!keys.length) {
     wrap.innerHTML = `<div class="empty-saved">
-      <div class="empty-icon">📋</div>
+      <div class="empty-icon">${icon('list')}</div>
       <p>No saved combos yet.<br>Calculate a race and tap Save.</p>
     </div>`;
     return;
@@ -2437,16 +2563,20 @@ function renderSaved() {
 
   // Sticky search bar — always render
   const searchBar = `<div class="saved-search-wrap">
-    <input class="saved-search" id="saved-search" type="search"
-      placeholder="🔍 Search car, track, or game…"
-      value="${esc(savedQuery)}"
-      oninput="onSavedSearch(this.value)">
+    <div class="saved-search-box">
+      ${icon('search')}
+      <input class="saved-search" id="saved-search" type="search"
+        placeholder="Search car, track, or game…"
+        aria-label="Search car, track, or game"
+        value="${esc(savedQuery)}"
+        oninput="onSavedSearch(this.value)">
+    </div>
     <div class="saved-search-meta">${filteredKeys.length} of ${keys.length}</div>
   </div>`;
 
   if (!filteredKeys.length) {
     wrap.innerHTML = searchBar + `<div class="empty-saved" style="padding:40px 32px;">
-      <div class="empty-icon">🔍</div>
+      <div class="empty-icon">${icon('search')}</div>
       <p>No combos match "${esc(savedQuery)}".</p>
     </div>`;
     // Re-focus input after re-render
@@ -2481,7 +2611,7 @@ function renderSaved() {
               <div class="saved-card-track">${esc(s.track||'—')}</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-              <span class="mode-pill ${s.calcMode === 'endurance' ? 'pill-endurance' : 'pill-sprint'}">${s.calcMode === 'endurance' ? '⏱ Endurance' : '⚡ Sprint'}</span>
+              <span class="mode-pill ${s.calcMode === 'endurance' ? 'pill-endurance' : 'pill-sprint'}">${s.calcMode === 'endurance' ? icon('timer') + ' Endurance' : icon('flag') + ' Sprint'}</span>
               <div class="saved-card-date">${dt}</div>
             </div>
           </div>
@@ -2529,9 +2659,9 @@ function renderSaved() {
 
   // Export/import
   html += `<div style="padding:16px;display:flex;gap:8px;flex-wrap:wrap;">
-    <button class="action-btn action-load" style="flex:1;" onclick="exportSessions()">⬇ Export JSON</button>
-    <label class="action-btn action-load" style="flex:1;text-align:center;cursor:pointer;">
-      ⬆ Import JSON
+    <button class="action-btn action-load" style="flex:1;" onclick="exportSessions()">${icon('download')} Export JSON</button>
+    <label class="action-btn action-load" style="flex:1;cursor:pointer;">
+      ${icon('upload')} Import JSON
       <input type="file" accept=".json" style="display:none" onchange="importSessions(this)">
     </label>
   </div>`;
@@ -2629,7 +2759,7 @@ function exportSessions() {
   a.href = URL.createObjectURL(blob);
   a.download = 'tracepace-backup.json';
   a.click();
-  toast('✓ Exported combos + custom lists');
+  toast('Exported combos + custom lists', 2500, 'check');
 }
 
 function importSessions(input) {
@@ -2646,9 +2776,9 @@ function importSessions(input) {
       if (Array.isArray(d.tracks)) { const n = trackList.length; trackList = mergeUniq(trackList, d.tracks).sort(); extras += trackList.length - n; }
       if (Array.isArray(d.games))  { const n = gameList.length;  gameList  = mergeUniq(gameList,  d.games).sort();  extras += gameList.length - n; }
       if (extras) saveLists();
-      toast(`✓ Imported ${Object.keys(inc).length} combo(s)` + (extras ? ` + ${extras} list item(s)` : ''));
+      toast(`Imported ${Object.keys(inc).length} combo(s)` + (extras ? ` + ${extras} list item(s)` : ''), 2500, 'check');
       renderSaved();
-    } catch { toast('⚠ Invalid JSON'); }
+    } catch { toast('Invalid JSON', 2500, 'alert'); }
   };
   fr.readAsText(file); input.value='';
 }
@@ -2665,11 +2795,11 @@ function renderManage() {
     const items = list.map((item, i) =>
       `<div class="manage-list-item">
         <span class="manage-item-name">${esc(item)}</span>
-        <button class="manage-del-btn" data-type="${type}" data-idx="${i}" onclick="manDel(this)">✕</button>
+        <button class="manage-del-btn" data-type="${type}" data-idx="${i}" onclick="manDel(this)" aria-label="Remove ${esc(item)}">${icon('x')}</button>
       </div>`
     ).join('');
     return `<div style="margin-bottom:12px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;">
-      <div class="manage-section-title">${type === 'cars' ? '🚗 Cars' : type === 'tracks' ? '🏁 Tracks' : '🎮 Games'}</div>
+      <div class="manage-section-title">${type === 'cars' ? icon('car') + ' Cars' : type === 'tracks' ? icon('pin') + ' Tracks' : icon('gamepad') + ' Games'}</div>
       <div id="man-list-${type}" style="max-height:260px;overflow-y:auto;">${items || '<div class="manage-list-item" style="color:var(--text-tertiary);">No items yet</div>'}</div>
       <div class="manage-add-row">
         <input class="manage-add-input" id="man-inp-${type}" type="text" placeholder="${placeholder}"
@@ -2723,7 +2853,7 @@ function manAdd(type) {
   }
   saveLists();
   renderManage();
-  toast(`✓ Added: ${v}`);
+  toast(`Added: ${v}`, 2500, 'check');
   // Re-focus the input in new render
   setTimeout(() => document.getElementById('man-inp-'+type)?.focus(), 50);
 }
