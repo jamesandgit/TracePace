@@ -85,6 +85,8 @@
   --r-sm:       8px;
   --safe-top:   env(safe-area-inset-top, 0px);
   --safe-bot:   env(safe-area-inset-bottom, 0px);
+  --tab-h:      56px;
+  --dock-h:     73px;
 }
 
 /* ═══════════════════════════════════════
@@ -114,14 +116,14 @@ input  { font-family: var(--font); }
   display: flex;
   flex-direction: column;
   padding-top: var(--safe-top);
-  padding-bottom: calc(var(--safe-bot) + 72px); /* space for tab bar */
+  padding-bottom: calc(var(--safe-bot) + var(--tab-h) + 16px); /* space for tab bar */
 }
 
 /* ═══════════════════════════════════════
    HEADER
 ═══════════════════════════════════════ */
 .header {
-  padding: 20px 20px 12px;
+  padding: 10px 20px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -200,7 +202,9 @@ input  { font-family: var(--font); }
 ═══════════════════════════════════════ */
 .page { display: none; flex: 1; overflow-y: auto; }
 .page.active { display: block; }
-.scroll-area { padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.scroll-area { padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
+/* Room to scroll the last card clear of the pinned Calculate bar */
+#page-calc { padding-bottom: calc(var(--dock-h) + 28px); }
 
 /* ═══════════════════════════════════════
    SPRINT / ENDURANCE TOGGLE
@@ -216,7 +220,7 @@ input  { font-family: var(--font); }
 }
 .mode-opt {
   border-radius: var(--r-sm);
-  padding: 13px 8px;
+  padding: 8px 8px;
   text-align: center;
   font-size: 15px;
   font-weight: 700;
@@ -251,7 +255,7 @@ input  { font-family: var(--font); }
 }
 .card-clip { overflow: hidden; }
 .card-header {
-  padding: 14px 16px 11px;
+  padding: 8px 16px 6px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -270,7 +274,7 @@ input  { font-family: var(--font); }
   text-transform: none;
 }
 #example-note { color: var(--orange2); font-weight: 600; }
-.card-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow: visible; }
+.card-body { padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; overflow: visible; }
 
 /* ═══════════════════════════════════════
    FORM ELEMENTS
@@ -360,7 +364,7 @@ input  { font-family: var(--font); }
   font-size: 28px;
   font-weight: 500;
   text-align: center;
-  padding: 10px 4px;
+  padding: 6px 4px;
   outline: none;
   -moz-appearance: textfield;
   appearance: textfield;
@@ -454,7 +458,6 @@ input  { font-family: var(--font); }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 14px;
 }
 .opt-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .opt-row-label { font-size: 14px; font-weight: 600; color: var(--text2); }
@@ -601,6 +604,7 @@ input  { font-family: var(--font); }
   box-shadow: 0 8px 32px rgba(0,0,0,0.8);
 }
 .combo-dropdown.open { display: block; }
+.combo-dropdown.drop-up { top: auto; bottom: calc(100% + 2px); }
 .combo-opt {
   padding: 13px 14px;
   font-size: 14px;
@@ -661,9 +665,22 @@ input  { font-family: var(--font); }
 /* ═══════════════════════════════════════
    CALCULATE BUTTON
 ═══════════════════════════════════════ */
+/* Pinned above the tab bar so Calculate stays on the first screen */
+.calc-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tab-h) + var(--safe-bot));
+  width: 100%;
+  max-width: 480px;
+  z-index: 180;
+  padding: 8px 16px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
 .calc-btn {
   width: 100%;
-  padding: 18px;
+  padding: 16px;
   background: var(--orange);
   color: #fff;
   font-size: 16px;
@@ -675,6 +692,17 @@ input  { font-family: var(--font); }
 }
 .calc-btn:active { background: var(--orange2); transform: scale(0.98); }
 
+/* Short windows (the phone layout is tuned for 844px). Keep the lap-time
+   field above the pinned button instead of letting the dock cover it. */
+@media (max-height: 820px) {
+  .header { padding: 8px 20px 4px; }
+  .scroll-area { padding-top: 6px; gap: 6px; }
+  .mode-opt { padding: 7px 8px; }
+  .card-header { padding: 7px 16px 5px; }
+  .card-body { padding: 8px 16px; gap: 8px; }
+  .num-input { padding: 5px 4px; }
+}
+
 /* ═══════════════════════════════════════
    RESULTS
 ═══════════════════════════════════════ */
@@ -683,6 +711,8 @@ input  { font-family: var(--font); }
   border: 1px solid var(--border);
   border-radius: var(--r);
   overflow: hidden;
+  scroll-margin-top: 76px;
+  scroll-margin-bottom: calc(var(--dock-h) + var(--tab-h) + 16px);
 }
 .results-header {
   padding: 14px 16px;
@@ -1124,7 +1154,7 @@ input  { font-family: var(--font); }
 ═══════════════════════════════════════ */
 #toast {
   position: fixed;
-  bottom: calc(80px + var(--safe-bot));
+  bottom: calc(var(--tab-h) + var(--dock-h) + 12px + var(--safe-bot));
   left: 50%;
   transform: translateX(-50%) translateY(20px);
   background: var(--bg3);
@@ -1334,10 +1364,50 @@ input  { font-family: var(--font); }
         </div>
       </div>
 
-      <!-- Car / Track / Game -->
-      <div class="card" style="overflow:visible;z-index:10;">
+      <!-- Results (hidden until calculated) -->
+      <div class="results-card card-clip hidden slide-up" id="results-section">
+
+        <div class="results-header">Results</div>
+
+        <!-- Fuel Required — hero -->
+        <div class="result-primary">
+          <div class="result-label">Fuel Required</div>
+          <div class="result-value" id="res-fuel">
+            —<span class="result-unit-inline">L</span>
+          </div>
+          <div class="result-sublabel" id="res-fuel-sub"></div>
+        </div>
+
+        <!-- Expected Laps (always) + grid extras -->
+        <div class="result-grid" id="result-grid">
+          <div class="result-cell">
+            <div class="result-cell-label">Expected Laps</div>
+            <div class="result-cell-value" id="res-laps">—</div>
+            <div class="result-cell-unit" id="res-laps-sub"></div>
+          </div>
+          <!-- Endurance extras inserted here by JS -->
+        </div>
+
+        <!-- Warning strip (sprint fuel > tank) -->
+        <div class="result-warning hidden" id="result-warning"></div>
+
+        <!-- Summary strip -->
+        <div class="result-summary hidden" id="result-summary"></div>
+
+        <!-- Stint bar (endurance) -->
+        <div class="stint-section hidden" id="stint-section">
+          <div class="stint-label">Stint Breakdown</div>
+          <div class="stint-bar" id="stint-bar"></div>
+          <div class="stint-legend" id="stint-legend"></div>
+        </div>
+
+      </div>
+
+      <!-- Car / Track / Game — optional, only used to save and reload a setup.
+           Lives under the results so it isn't between the race inputs and Calculate. -->
+      <div class="card" id="card-combo" style="overflow:visible;z-index:10;">
         <div class="card-header">
-          Car · Track · Game
+          <span>Car · Track · Game <span class="card-header-hint">Optional</span></span>
           <button class="manage-link" onclick="goManage()">Manage ›</button>
         </div>
         <div class="card-body">
@@ -1387,53 +1457,15 @@ input  { font-family: var(--font); }
         </div>
       </div>
 
-      <!-- Calculate button -->
-      <button class="calc-btn" onclick="calculate()">CALCULATE FUEL</button>
-
-      <!-- Results (hidden until calculated) -->
-      <div class="results-card card-clip hidden slide-up" id="results-section">
-
-        <div class="results-header">Results</div>
-
-        <!-- Fuel Required — hero -->
-        <div class="result-primary">
-          <div class="result-label">Fuel Required</div>
-          <div class="result-value" id="res-fuel">
-            —<span class="result-unit-inline">L</span>
-          </div>
-          <div class="result-sublabel" id="res-fuel-sub"></div>
-        </div>
-
-        <!-- Expected Laps (always) + grid extras -->
-        <div class="result-grid" id="result-grid">
-          <div class="result-cell">
-            <div class="result-cell-label">Expected Laps</div>
-            <div class="result-cell-value" id="res-laps">—</div>
-            <div class="result-cell-unit" id="res-laps-sub"></div>
-          </div>
-          <!-- Endurance extras inserted here by JS -->
-        </div>
-
-        <!-- Warning strip (sprint fuel > tank) -->
-        <div class="result-warning hidden" id="result-warning"></div>
-
-        <!-- Summary strip -->
-        <div class="result-summary hidden" id="result-summary"></div>
-
-        <!-- Stint bar (endurance) -->
-        <div class="stint-section hidden" id="stint-section">
-          <div class="stint-label">Stint Breakdown</div>
-          <div class="stint-bar" id="stint-bar"></div>
-          <div class="stint-legend" id="stint-legend"></div>
-        </div>
-
-      </div>
-
       <!-- Save + copy buttons (shown after calculate) -->
       <button class="save-btn hidden" id="btn-save" onclick="saveCombo()">SAVE THIS COMBO</button>
       <button class="copy-btn hidden" id="btn-copy" onclick="copySummary()">⧉ Copy Summary</button>
 
     </div><!-- /scroll-area -->
+
+    <div class="calc-dock" id="calc-dock">
+      <button class="calc-btn" type="button" onclick="calculate()">CALCULATE FUEL</button>
+    </div>
   </div><!-- /page-calc -->
 
   <!-- ══════════════════════════════════
@@ -1716,12 +1748,25 @@ function listFor(t) {
 function filterCombo(t) {
   buildDd(t);
   document.getElementById(t+'-dd').classList.add('open');
+  placeDd(t);
   checkCombo();
 }
 
 function openDd(t) {
   buildDd(t);
   document.getElementById(t+'-dd').classList.add('open');
+  placeDd(t);
+}
+
+// Open upward when the pinned Calculate bar would cover a downward list.
+function placeDd(t) {
+  const wrap = document.getElementById(t + '-wrap');
+  const dd = document.getElementById(t + '-dd');
+  if (!wrap || !dd) return;
+  const rect = wrap.getBoundingClientRect();
+  const dock = document.getElementById('calc-dock');
+  const limit = dock ? dock.getBoundingClientRect().top : window.innerHeight;
+  dd.classList.toggle('drop-up', rect.bottom + 180 > limit && rect.top > 200);
 }
 
 function toggleDd(t) {
@@ -1732,6 +1777,7 @@ function toggleDd(t) {
     document.getElementById(t+'-input').focus();
     buildDd(t);
     dd.classList.add('open');
+    placeDd(t);
   }
 }
 
@@ -1839,6 +1885,8 @@ function checkCombo(prefill = false) {
     }
     dismissExampleNote();
     toast(`⚡ Loaded: ${car||track}`);
+    // Inputs sit above this card — bring the filled fuel field into view.
+    scrollIntoAppView(document.getElementById('inp-fpl'));
   }
 
   // Show banner
@@ -2245,8 +2293,16 @@ function calculate() {
   document.getElementById('btn-save').classList.remove('hidden');
   document.getElementById('btn-copy').classList.remove('hidden');
 
-  // Scroll to results
-  setTimeout(() => resSec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  // Wait out the slide-up animation so the scroll target isn't still translating.
+  setTimeout(() => scrollIntoAppView(resSec), 320);
+}
+
+// Scroll an element to the top of the visible column, under the sticky header.
+function scrollIntoAppView(el) {
+  if (!el) return;
+  const headerH = document.querySelector('.header').offsetHeight;
+  const top = el.getBoundingClientRect().top + window.scrollY - headerH - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
 // ════════════════════════════════
@@ -2569,6 +2625,7 @@ function loadCombo(key) {
   lastPrefillKey = key; // already filled — don't re-prefill on combo focus
   clearResults();
   toast(`Loaded ${s.calcMode === 'endurance' ? 'Endurance' : 'Sprint'}: ${[s.car, s.track].filter(Boolean).join(' @ ')}`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function deleteCombo(btn) {
