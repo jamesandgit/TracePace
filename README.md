@@ -1,53 +1,45 @@
 # TracePace
 
-A simracing fuel & strategy calculator. Works as a PWA — install it to your home screen for quick access during race prep.
+A sim-racing fuel and pit strategy calculator.
 
-## Features
+**Live:** https://jamesandgit.github.io/TracePace/
 
-- **Sprint & Endurance modes** — single-stint fuel or full pit strategy
-- **Timed or fixed-lap races** — enter duration (h:mm) or lap count. A timed race is the time divided by the lap time, rounded up; if the clock hits zero exactly on the line, that count also includes the lap the leader starts at that moment
-- **Pit stop time loss** — endurance timed races account for time spent in the pits when estimating lap count (laps ↔ stops solved iteratively)
-- **Fuel per stop** — endurance results show the fuel to add at each stop (the next stint). A shorter last stint is listed separately, and the summary matches the stint bar
-- **Litres or gallons** — unit toggle; values convert in place and the preference is remembered
-- **Safety margin** — extra laps of fuel (default 1, and 0 for none) for a formation lap, safety car, or early pit. It does not change the race distance
-- **Tank warning in Sprint** — optionally enter tank capacity to be warned when the fuel needed won't fit
-- **Stint breakdown** — visual bar showing fuel per stint and minimum pit stops
-- **Car / Track / Game selector** — searchable dropdowns with a built-in list, plus add your own (deletions persist)
-- **Save combos** — saves your inputs and results per car/track/game combo, auto-fills when you pick that combo again
-- **Copy summary** — one tap copies a plain-text strategy summary for pasting into Discord
-- **Export / Import** — back up and restore saved combos and custom lists as JSON
-- **Fully offline** — self-hosted fonts, no third-party requests; the service worker fetches app updates when online
-- **Light and dark** — follows the phone. One orange accent, readable at a glance
+Add it to your phone's home screen from the browser. It installs as an app and, after the first load, works offline.
 
-## Usage
+![TracePace on a phone in the dark theme: Sprint mode, a 25-minute timed race, fuel in litres](docs/screenshot.png)
 
-Serve the folder with any static web server:
+## What it does
+
+Sprint plans a single stint. Endurance plans stints, pit stops, and the time lost in the pits.
+
+A race is timed (hours and minutes) or a fixed number of laps. On a timed race the lap count rounds up to the lap the leader finishes after the timer, and includes one more lap if the time divides exactly by the lap time. On an endurance timed race, pit time loss shortens the green-flag time and can change that count.
+
+The safety margin is extra laps of fuel. It defaults to 1 and can be 0. It is the only fuel buffer, for a formation lap, a safety car, or an early stop. It does not change the race distance.
+
+Endurance uses tank capacity to set stint length and the minimum number of stops. In Sprint the tank is optional and only warns you when the fuel will not fit.
+
+Fuel can be entered in litres or gallons. Switching units converts the numbers, and the choice is remembered.
+
+You can save a calculated race as a car, track, and game combo and load it again from the Saved tab. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
+
+Light and dark follow the device.
+
+## Saved data
+
+Saved races, custom lists, and the unit choice live in the browser's local storage on that device only. They are not synced. iPhone Safari may clear that storage after 7 days without use, unless you open the app from the home screen. The home screen install keeps a separate store, so save the race again from there if you want it kept.
+
+The Saved tab can export and import a JSON backup.
+
+## Run locally
+
+Any static server works. From this folder:
 
 ```
-npx serve .
+python3 -m http.server
 ```
 
-Opening `index.html` directly from disk also works (the service worker and PWA install require HTTP).
+Then open http://127.0.0.1:8000. There is no build step.
 
-No build step, no dependencies.
+## Project structure
 
-## Files
-
-```
-index.html            — app (single file)
-manifest.json         — PWA manifest
-sw.js                 — service worker (offline support, network-first app shell)
-data/cars-tracks.json — default car and track lists
-fonts/                — self-hosted DM Sans + DM Mono (woff2)
-favicon/              — icons for browser tabs and home screen
-icons/                — PWA icons
-V1/                   — backup of the original release
-```
-
-## PWA Install
-
-Visit the hosted URL in Chrome or Safari and use **Add to Home Screen** to install as a standalone app.
-
-## Releasing updates
-
-The service worker serves `index.html` network-first, so app changes reach installed users on their next online launch. When adding or renaming static assets (fonts, icons, data), also bump the `CACHE` version in `sw.js`.
+`index.html` (the app), `manifest.json`, `sw.js`, `data/cars-tracks.json`, plus `icons/`, `favicon/`, and `fonts/`.
