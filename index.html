@@ -489,41 +489,6 @@ input  { font-family: var(--font); }
   letter-spacing: 0.5px;
 }
 
-/* Option row + switch (extra lap toggle) */
-.opt-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.opt-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.opt-row-label { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
-.opt-row-hint  { font-size: 12px; color: var(--text-tertiary); }
-.switch {
-  width: 52px;
-  height: 30px;
-  border-radius: 30px;
-  background: var(--bg-input);
-  border: 1px solid var(--border-strong);
-  position: relative;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.18s, border-color 0.18s;
-}
-.switch::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--text-tertiary);
-  transition: transform 0.18s, background 0.18s;
-}
-.switch.on { background: var(--accent); border-color: var(--accent); }
-.switch.on::after { transform: translateX(22px); background: var(--on-accent); }
-
 /* Unit toggle (L / GAL) */
 .unit-seg {
   display: flex;
@@ -1309,15 +1274,6 @@ input  { font-family: var(--font); }
             </div>
           </div>
 
-          <!-- Extra lap at finish (timed races only) -->
-          <div class="opt-row" id="row-extralap">
-            <div class="opt-row-text">
-              <div class="opt-row-label">+1 lap after timer</div>
-              <div class="opt-row-hint" id="extralap-hint">The race runs one full extra lap after the timer expires.</div>
-            </div>
-            <div class="switch on" id="switch-extralap" onclick="toggleExtraLap()"></div>
-          </div>
-
         </div>
       </div>
 
@@ -1386,16 +1342,16 @@ input  { font-family: var(--font); }
 
       <!-- Safety Margin -->
       <div class="card card-clip">
-        <div class="card-header">Safety Margin</div>
+        <div class="card-header">Safety margin (laps of fuel)</div>
         <div class="card-body">
           <div class="field">
             <div class="stepper">
               <button class="stepper-btn" onclick="stepSafety(-1)">−</button>
               <div class="stepper-val" id="safety-val">1</div>
-              <div class="stepper-unit">EXTRA LAPS</div>
+              <div class="stepper-unit">LAPS</div>
               <button class="stepper-btn" onclick="stepSafety(1)">+</button>
             </div>
-            <div class="field-hint">Covers formation lap, safety car, or early pit</div>
+            <div class="field-hint">Extra fuel for a formation lap, safety car, or an early stop. 0 means none.</div>
           </div>
         </div>
       </div>
@@ -1558,8 +1514,7 @@ const GAL = 3.78541; // litres per US gallon
 // ════════════════════════════════
 let calcMode   = 'sprint';   // sprint | endurance
 let raceFormat = 'timed';    // timed | laps
-let safetyLaps = 1;
-let extraLap   = true;       // timed races: one full lap after the timer, on top of the rounded-up finish
+let safetyLaps = 1;          // extra laps of fuel; 0 is allowed
 let fuelUnit   = 'L';        // L | gal — all values entered/shown in this unit
 let carList    = [];
 let trackList  = [];
@@ -1710,28 +1665,7 @@ function setFormat(f) {
   document.getElementById('input-timed').classList.toggle('hidden', f==='laps');
   document.getElementById('input-laps').classList.toggle('hidden',  f==='timed');
   document.getElementById('field-laptime').classList.toggle('hidden', f==='laps');
-  document.getElementById('row-extralap').classList.toggle('hidden', f==='laps');
   hideToast();
-}
-
-// ════════════════════════════════
-//  EXTRA LAP TOGGLE
-// ════════════════════════════════
-function toggleExtraLap() {
-  setExtraLap(!extraLap);
-  // A result is already on screen — flipping the switch should change it.
-  if (lastResult && raceFormat === 'timed') calculate();
-}
-function setExtraLap(v) {
-  extraLap = !!v;
-  document.getElementById('switch-extralap').classList.toggle('on', extraLap);
-  const hint = document.getElementById('extralap-hint');
-  if (hint) {
-    hint.textContent = extraLap
-      ? 'The race runs one full extra lap after the timer expires.'
-      : 'Off. Laps are rounded up, including the one finished after the timer.';
-  }
-  clearStaleWarning();
 }
 
 // ════════════════════════════════
@@ -2070,11 +2004,11 @@ function leaderOnStripe(greenSec, lapSec) {
   return nearest >= 1 && Math.abs(greenSec - nearest * lapSec) <= STRIPE_EPS;
 }
 
-// Base laps, before the "+1 lap after timer" switch.
+// Timed-race lap count.
 // Mid-lap when the clock hits zero: ceil counts the lap they are already on.
 // Exact multiple: ceil would stop on the crossing that lands on zero, but the
 // leader starts the next lap at that instant and still has to finish it, so
-// the base is one more than the quotient. That is floor(time/lap)+1 in both cases.
+// the count is one more than the quotient. That is floor(time/lap)+1 in both cases.
 function timedBaseLaps(greenSec, lapSec) {
   if (!(lapSec > 0) || !(greenSec > 0)) return { laps: 1, startedAtZero: false };
   if (leaderOnStripe(greenSec, lapSec)) {
@@ -2082,17 +2016,6 @@ function timedBaseLaps(greenSec, lapSec) {
     return { laps: Math.max(1, whole + 1), startedAtZero: true };
   }
   return { laps: Math.max(1, Math.ceil(greenSec / lapSec)), startedAtZero: false };
-}
-
-// extraAfter adds one full lap after that finish, the way some series run
-// "time plus one lap". It is inside the pit-stop iteration: the extra lap
-// can change how many stops fit, which changes the green-flag time.
-function timedRaceLaps(greenSec, lapSec, extraAfter) {
-  const base = timedBaseLaps(greenSec, lapSec);
-  return {
-    laps: Math.max(1, base.laps + (extraAfter ? 1 : 0)),
-    startedAtZero: base.startedAtZero
-  };
 }
 
 // First stints take the longer share; the last stint keeps whatever is left.
@@ -2192,7 +2115,6 @@ function calculate() {
   const pitLoss = calcMode === 'endurance' ? Math.max(0, parseFloat(val('inp-pitloss')) || 0) : 0;
 
   let raceLaps, totalLaps, minStops = 0, startedAtZero = false;
-  const extraAfter = raceFormat === 'timed' && extraLap;
 
   const stopsFor = (raceCount) => calcMode === 'endurance'
     ? Math.max(0, Math.ceil((raceCount + safety) / maxPerFill) - 1) : 0;
@@ -2203,8 +2125,7 @@ function calculate() {
     minStops = stopsFor(raceLaps);
   } else {
     // Timed — HR : MIN inputs. Pit time removes green-flag laps, which can
-    // remove a stop, so solve laps and stops together. The extra lap is part
-    // of that count, not something added after the stops have settled.
+    // remove a stop, so solve laps and stops together.
     const hrs = parseInt(val('inp-dur-a')) || 0;
     const min = parseInt(val('inp-dur-b')) || 0;
     const totalSec = hrs * 3600 + min * 60;
@@ -2213,12 +2134,12 @@ function calculate() {
     let info = { laps: 1, startedAtZero: false };
     const seen = new Set();
     for (let i = 0; i < 16; i++) {
-      info = timedRaceLaps(totalSec - stops * pitLoss, ltSec, extraAfter);
+      info = timedBaseLaps(totalSec - stops * pitLoss, ltSec);
       const next = stopsFor(info.laps);
       if (next === stops) break;
       if (seen.has(next)) {
         const pick = [stops, next].map(s => {
-          const candidate = timedRaceLaps(totalSec - s * pitLoss, ltSec, extraAfter);
+          const candidate = timedBaseLaps(totalSec - s * pitLoss, ltSec);
           return { s, candidate, fixed: stopsFor(candidate.laps) === s };
         }).sort((a, b) => (b.fixed - a.fixed) || (b.s - a.s))[0];
         stops = pick.fixed ? pick.s : stopsFor(pick.candidate.laps);
@@ -2249,9 +2170,8 @@ function calculate() {
   const fixedLaps = parseInt(val('inp-fixed-laps')) || 0;
 
   lastResult = { fpl, safety, raceLaps, totalLaps, totalFuel, minStops, numStints, stintLaps, stintFuel, stintLapsList,
-    stopSummary: stopAdds.summary, extraAfter, startedAtZero, tank, ltSec,
-    raceFormat, durHrs, durMin, fixedLaps, calcMode, pitLoss,
-    extraLap: raceFormat === 'timed' ? extraLap : false, unit: fuelUnit };
+    stopSummary: stopAdds.summary, startedAtZero, tank, ltSec,
+    raceFormat, durHrs, durMin, fixedLaps, calcMode, pitLoss, unit: fuelUnit };
 
   // ── Render ──
   const resSec = document.getElementById('results-section');
@@ -2269,15 +2189,11 @@ function calculate() {
   if (raceFormat === 'timed' && startedAtZero) {
     fuelSub += ' · includes the lap started as the timer hit zero';
   }
-  if (raceFormat === 'timed') {
-    fuelSub += extraAfter ? ' · +1 lap after the timer' : ' · no extra lap after the timer';
-  }
   document.getElementById('res-fuel-sub').textContent = fuelSub;
 
   // Expected Laps is the race distance. Safety laps are fuel only, so the
   // line under the number must describe that same count.
   let lapUnit = 'race laps';
-  if (raceFormat === 'timed' && extraAfter) lapUnit = 'race laps · +1 after the timer';
   if (calcMode === 'sprint' && safety > 0) {
     lapUnit += safety === 1 ? ' · 1 safety lap is fuel only' : ` · ${safety} safety laps are fuel only`;
   }
@@ -2300,13 +2216,11 @@ function calculate() {
     const stintUnit = sameStints
       ? `${stintFuel}${u} per stint${tankNote}`
       : `${stintFuel}${u} opening stint · last ${stintLapsList[stintLapsList.length - 1]} laps${tankNote}`;
-    const endLapUnit = extraAfter ? 'race laps · +1 after timer' : 'race laps';
-
     grid.innerHTML = `
       <div class="result-cell">
         <div class="result-cell-label">Expected Laps</div>
         <div class="result-cell-value">${raceLaps}</div>
-        <div class="result-cell-unit">${endLapUnit}</div>
+        <div class="result-cell-unit">race laps</div>
       </div>
       <div class="result-cell">
         <div class="result-cell-label">Min Pit Stops</div>
@@ -2434,7 +2348,6 @@ function copySummary() {
       + (r.stopSummary ? ` · ${r.stopSummary}` : ''));
   }
   if (r.startedAtZero) lines[2] += ' · includes the lap started as the timer hit zero';
-  if (r.extraAfter) lines[2] += ' · +1 lap after the timer';
   const text = lines.join('\n');
 
   const fallback = () => {
@@ -2476,7 +2389,6 @@ function saveCombo() {
     lapTimeSec:  lastResult.ltSec,
     unit:        lastResult.unit,
     pitLoss:     lastResult.pitLoss,
-    extraLap:    lastResult.extraLap,
     // race setup
     raceFormat:  lastResult.raceFormat,
     durHrs:      lastResult.durHrs,
@@ -2652,8 +2564,8 @@ function loadCombo(key) {
   const su = s.unit === 'gal' ? 'gal' : 'L';
   if (su !== fuelUnit) setUnit(su, false);
 
-  // Restore extra-lap toggle and pit loss
-  if (s.extraLap != null) setExtraLap(s.extraLap);
+  // Older saves may still carry extraLap from the removed "+1 lap after
+  // timer" switch. Leave that field unread so those combos still load.
   setFromSave('inp-pitloss', s.pitLoss > 0 ? s.pitLoss : null);
 
   // Restore duration / lap count. Missing values clear untouched examples
