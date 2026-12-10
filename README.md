@@ -5,12 +5,11 @@ A simracing fuel & strategy calculator. Works as a PWA — install it to your ho
 ## Features
 
 - **Sprint & Endurance modes** — single-stint fuel or full pit strategy
-- **Timed or fixed-lap races** — enter duration (h:mm) or lap count
-- **+1 lap after timer** — timed races round up, which already includes the lap the leader finishes after the timer. If the clock hits zero exactly on the line, that base also includes the lap they start at that moment (ceil alone would stop one short). The switch, on by default, adds one full extra lap after that finish. Fixed-lap races hide it. Endurance folds the extra lap into the pit-stop iteration
+- **Timed or fixed-lap races** — enter duration (h:mm) or lap count. A timed race is the time divided by the lap time, rounded up; if the clock hits zero exactly on the line, that count also includes the lap the leader starts at that moment
 - **Pit stop time loss** — endurance timed races account for time spent in the pits when estimating lap count (laps ↔ stops solved iteratively)
 - **Fuel per stop** — endurance results show the fuel to add at each stop (the next stint). A shorter last stint is listed separately, and the summary matches the stint bar
 - **Litres or gallons** — unit toggle; values convert in place and the preference is remembered
-- **Safety margin** — adds extra laps of fuel for formation lap, safety car, or early pit
+- **Safety margin** — extra laps of fuel (default 1, and 0 for none) for a formation lap, safety car, or early pit. It does not change the race distance
 - **Tank warning in Sprint** — optionally enter tank capacity to be warned when the fuel needed won't fit
 - **Stint breakdown** — visual bar showing fuel per stint and minimum pit stops
 - **Car / Track / Game selector** — searchable dropdowns with a built-in list, plus add your own (deletions persist)
