@@ -16,7 +16,7 @@ The example race is filled in, and the fuel for the current inputs is shown stra
 
 A race is timed (hours and minutes) or a fixed number of laps. On a timed race the lap count rounds up to the lap the leader finishes after the timer, and includes one more lap if the time divides exactly by the lap time. On an endurance timed race, pit time loss shortens the green-flag time and can change that count.
 
-The safety margin is extra laps of fuel. It defaults to 1 and can be 0. It is the only fuel buffer, for a formation lap, a safety car, or an early stop. It does not change the race distance.
+The safety margin is extra laps of fuel. It sits with the race inputs, defaults to 1, and can be 0. It is the only fuel buffer, for a formation lap, a safety car, or an early stop. It does not change the race distance.
 
 Endurance uses tank capacity to set stint length and the minimum number of stops. In Sprint the tank is optional and only warns you when the fuel will not fit.
 

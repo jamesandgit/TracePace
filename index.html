@@ -92,7 +92,7 @@
   --safe-top:   env(safe-area-inset-top, 0px);
   --safe-bot:   env(safe-area-inset-bottom, 0px);
   --tab-h:      56px;
-  --dock-h:     73px;
+  --dock-h:     68px;
 }
 
 @media (prefers-color-scheme: light) {
@@ -525,9 +525,9 @@ input  { font-family: var(--font); }
   overflow: hidden;
 }
 .stepper-btn {
-  width: 52px;
-  height: 52px;
-  font-size: 24px;
+  width: 48px;
+  height: 44px;
+  font-size: 22px;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -540,14 +540,17 @@ input  { font-family: var(--font); }
   flex: 1;
   text-align: center;
   font-family: var(--mono);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 500;
   color: var(--text);
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
-  padding: 12px 0;
+  padding: 10px 0;
   line-height: 1;
 }
+#card-safety .card-header { padding-bottom: 6px; }
+#card-safety { padding-top: 10px; padding-bottom: 6px; }
+#card-safety .field-hint { margin-top: 4px; }
 .stepper-unit {
   padding: 0 14px;
   font-size: 13px;
@@ -687,7 +690,7 @@ input  { font-family: var(--font); }
   width: 100%;
   max-width: 480px;
   z-index: 180;
-  padding: 8px 16px 10px;
+  padding: 6px 16px 8px;
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
@@ -696,7 +699,7 @@ input  { font-family: var(--font); }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
+  min-height: 48px;
 }
 .live-fuel-copy { min-width: 0; }
 .live-fuel-label {
@@ -735,6 +738,8 @@ input  { font-family: var(--font); }
   .card { padding: 10px 0 12px; }
   .card-body { gap: 8px; }
   .num-input { padding: 5px 4px; }
+  #card-safety { padding-bottom: 2px; }
+  #card-safety .field-hint { margin-top: 2px; }
 }
 
 /* ═══════════════════════════════════════
@@ -1449,7 +1454,26 @@ input  { font-family: var(--font); }
                 <input class="num-input" type="number" id="inp-lt-s" inputmode="decimal" min="0" max="59" step="0.001" placeholder="e.g. 55" value="55">
               </div>
             </div>
-            <div class="field-hint">Race pace — not qualifying. Used to estimate lap count.</div>
+            <div class="field-hint">Race pace, used to estimate lap count.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety Margin — sits with the fuel inputs so it stays on the first phone screen -->
+      <div class="card card-clip" id="card-safety">
+        <div class="card-header">
+          Safety margin
+          <span class="card-header-hint">Laps of fuel</span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <div class="stepper">
+              <button class="stepper-btn" type="button" onclick="stepSafety(-1)" aria-label="Decrease safety margin">−</button>
+              <div class="stepper-val" id="safety-val">1</div>
+              <div class="stepper-unit">LAPS</div>
+              <button class="stepper-btn" type="button" onclick="stepSafety(1)" aria-label="Increase safety margin">+</button>
+            </div>
+            <div class="field-hint">0 means none. Extra fuel for a formation lap or safety car.</div>
           </div>
         </div>
       </div>
@@ -1473,22 +1497,6 @@ input  { font-family: var(--font); }
               <div class="value-unit">SEC</div>
             </div>
             <div class="field-hint">Total time lost per stop vs staying out. Corrects the lap count in timed races.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Safety Margin -->
-      <div class="card card-clip">
-        <div class="card-header">Safety margin (laps of fuel)</div>
-        <div class="card-body">
-          <div class="field">
-            <div class="stepper">
-              <button class="stepper-btn" onclick="stepSafety(-1)">−</button>
-              <div class="stepper-val" id="safety-val">1</div>
-              <div class="stepper-unit">LAPS</div>
-              <button class="stepper-btn" onclick="stepSafety(1)">+</button>
-            </div>
-            <div class="field-hint">Extra fuel for a formation lap, safety car, or an early stop. 0 means none.</div>
           </div>
         </div>
       </div>
