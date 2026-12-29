@@ -9,6 +9,17 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f1eb" media="(prefers-color-scheme: light)">
+<script>
+(function () {
+  try {
+    var raw = localStorage.getItem('tp_theme_v1');
+    var choice = raw ? JSON.parse(raw) : 'system';
+    if (choice === 'light' || choice === 'dark') {
+      document.documentElement.setAttribute('data-theme', choice);
+    }
+  } catch (e) {}
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
@@ -96,7 +107,7 @@
 }
 
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
     color-scheme: light;
 
     --bg:            #f4f1eb;
@@ -126,6 +137,40 @@
 
     --shadow: 0 10px 28px rgba(40, 32, 20, 0.16);
   }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg:            #f4f1eb;
+  --bg-elevated:   #ffffff;
+  --bg-input:      #ffffff;
+  --bg-muted:      #e8e4dc;
+  --bg-overlay:    #ffffff;
+  --bg-accent:     #f8e5da;
+  --bg-highlight:  #e4dfd6;
+  --bg-ok:         #e5f5eb;
+
+  --border:        #7a756e;
+  --border-strong: #5c5852;
+
+  --text:           #1c1b18;
+  --text-secondary: #3a3833;
+  --text-tertiary:  #5c574e;
+
+  --accent:        #EB4604;
+  --accent-press:  #FA991C;
+  --accent-text:   #9A3412;
+  --on-accent:     #0A0706;
+
+  --ok:            #0E7A3A;
+  --danger:        #B42318;
+
+  --shadow: 0 10px 28px rgba(40, 32, 20, 0.16);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* ═══════════════════════════════════════
@@ -191,6 +236,25 @@ input  { font-family: var(--font); }
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
+.theme-seg {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 2px;
+  flex: none;
+}
+.theme-btn {
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.theme-btn.active { background: var(--accent); color: var(--on-accent); }
 
 /* Line icons. One viewBox, one stroke. Colour follows the text. */
 .ico {
@@ -1434,6 +1498,11 @@ input  { font-family: var(--font); }
         <div class="logo-tag">Fuel Strategy</div>
       </div>
     </div>
+    <div class="theme-seg" role="group" aria-label="Theme">
+      <button class="theme-btn" type="button" id="theme-light" onclick="setTheme('light')" aria-pressed="false">Light</button>
+      <button class="theme-btn" type="button" id="theme-dark" onclick="setTheme('dark')" aria-pressed="false">Dark</button>
+      <button class="theme-btn active" type="button" id="theme-system" onclick="setTheme('system')" aria-pressed="true" aria-label="Follow the device">Auto</button>
+    </div>
   </header>
 
   <!-- ══════════════════════════════════
@@ -1771,6 +1840,8 @@ const LS_GAMES    = 'tp_games_v2';
 const LS_REMOVED  = 'tp_removed_v1';   // defaults the user deleted (so they stay deleted)
 const LS_UNIT     = 'tp_unit_v1';
 const LS_LAST     = 'tp_last_race_v1';  // last calculator inputs on this device
+const LS_THEME    = 'tp_theme_v1';     // light | dark | system
+let themeChoice = 'system';
 
 const GAL = 3.78541; // litres per US gallon
 
@@ -1864,6 +1935,12 @@ async function init() {
   // Restore unit preference
   fuelUnit = lsGet(LS_UNIT) === 'gal' ? 'gal' : 'L';
   paintUnit();
+  applyTheme(readThemeChoice());
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (themeChoice === 'system') applyTheme('system');
+    });
+  }
 
   // Close dropdowns on outside tap
   document.addEventListener('touchstart', closeDdsOnOutside, { passive: true });
@@ -1888,6 +1965,52 @@ function closeDdsOnOutside(e) {
 // ════════════════════════════════
 //  STORAGE
 // ════════════════════════════════
+function readThemeChoice() {
+  const saved = lsGet(LS_THEME);
+  return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+}
+
+function resolvedTheme(choice) {
+  if (choice === 'light' || choice === 'dark') return choice;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function applyTheme(choice) {
+  themeChoice = choice === 'light' || choice === 'dark' ? choice : 'system';
+  const root = document.documentElement;
+  if (themeChoice === 'system') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', themeChoice);
+
+  [['light', 'theme-light'], ['dark', 'theme-dark'], ['system', 'theme-system']].forEach(([value, id]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    const on = themeChoice === value;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  const resolved = resolvedTheme(themeChoice);
+  const color = resolved === 'light' ? '#f4f1eb' : '#1a1917';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+    if (themeChoice === 'system') {
+      meta.setAttribute('content', meta.getAttribute('media') === '(prefers-color-scheme: light)' ? '#f4f1eb' : '#1a1917');
+    } else {
+      meta.setAttribute('content', color);
+    }
+  });
+
+  // Stint colours are read from the theme tokens when the bar is drawn.
+  if (lastResult && lastResult.calcMode === 'endurance' && lastResult.stintLapsList) {
+    renderStintBar(lastResult.stintLapsList, lastResult.fpl);
+  }
+}
+
+function setTheme(choice) {
+  const next = choice === 'light' || choice === 'dark' ? choice : 'system';
+  lsSet(LS_THEME, next);
+  applyTheme(next);
+}
+
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function lsSet(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 function saveLists() { lsSet(LS_CARS, carList); lsSet(LS_TRACKS, trackList); lsSet(LS_GAMES, gameList); }

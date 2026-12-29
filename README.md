@@ -24,11 +24,11 @@ Fuel can be entered in litres or gallons. Switching units converts the numbers, 
 
 The last race on that device is remembered and restored the next time you open the calculator. You can also save a race as a car, track, and game combo and load it again from the Saved tab. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
 
-Light and dark follow the device.
+Light and dark can follow the device, or you can choose light or dark. That choice is remembered on the device.
 
 ## Saved data
 
-Saved races, the last race, custom lists, and the unit choice live in the browser's local storage on that device only. They are not synced. iPhone Safari may clear that storage after 7 days without use, unless you open the app from the home screen. The home screen install keeps a separate store, so save the race again from there if you want it kept.
+Saved races, the last race, custom lists, the unit choice, and the theme choice live in the browser's local storage on that device only. They are not synced. iPhone Safari may clear that storage after 7 days without use, unless you open the app from the home screen. The home screen install keeps a separate store, so save the race again from there if you want it kept.
 
 The Saved tab can export and import a JSON backup.
 
