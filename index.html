@@ -1667,6 +1667,7 @@ const LS_TRACKS   = 'tp_tracks_v3';
 const LS_GAMES    = 'tp_games_v2';
 const LS_REMOVED  = 'tp_removed_v1';   // defaults the user deleted (so they stay deleted)
 const LS_UNIT     = 'tp_unit_v1';
+const LS_LAST     = 'tp_last_race_v1';  // last calculator inputs on this device
 
 const GAL = 3.78541; // litres per US gallon
 
@@ -1684,6 +1685,7 @@ let ddHi       = {};         // highlight index per dropdown
 let lastResult = null;       // last calculated result object
 let savedQuery = '';         // search query for Saved page
 let lastPrefillKey = null;   // combo key last auto-filled (avoids re-fill spam)
+let raceReady  = false;      // last-race writes start after the first restore
 
 // ════════════════════════════════
 //  INIT
@@ -1767,6 +1769,8 @@ async function init() {
   // Example numbers are real values. Mark the ones the user has not edited
   // yet, and convert fuel/tank if they already prefer gallons.
   settleExampleDefaults();
+  restoreLastRace();
+  raceReady = true;
   document.getElementById('page-calc').addEventListener('input', onFormInput);
   calculate({ live: true });
 }
@@ -1784,6 +1788,75 @@ function closeDdsOnOutside(e) {
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function lsSet(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 function saveLists() { lsSet(LS_CARS, carList); lsSet(LS_TRACKS, trackList); lsSet(LS_GAMES, gameList); }
+
+function readLastRace() {
+  const note = document.getElementById('example-note');
+  return {
+    calcMode,
+    raceFormat,
+    fuelUnit,
+    durHrs: val('inp-dur-a'),
+    durMin: val('inp-dur-b'),
+    fixedLaps: val('inp-fixed-laps'),
+    fpl: val('inp-fpl'),
+    ltM: val('inp-lt-m'),
+    ltS: val('inp-lt-s'),
+    tank: val('inp-tank'),
+    pitLoss: val('inp-pitloss'),
+    safetyLaps,
+    game: val('game-input'),
+    car: val('car-input'),
+    track: val('track-input'),
+    example: !!(note && !note.classList.contains('hidden')),
+  };
+}
+
+function saveLastRace() {
+  if (!raceReady) return;
+  lsSet(LS_LAST, readLastRace());
+}
+
+function restoreLastRace() {
+  const s = lsGet(LS_LAST);
+  if (!s || typeof s !== 'object') return;
+
+  const unit = s.fuelUnit === 'gal' ? 'gal' : 'L';
+  if (unit !== fuelUnit) setUnit(unit, false);
+
+  if (s.calcMode === 'sprint' || s.calcMode === 'endurance') setCalcMode(s.calcMode);
+  if (s.raceFormat === 'timed' || s.raceFormat === 'laps') setFormat(s.raceFormat);
+
+  const setVal = (id, v) => {
+    if (v == null) return;
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  };
+  setVal('inp-dur-a', s.durHrs);
+  setVal('inp-dur-b', s.durMin);
+  setVal('inp-fixed-laps', s.fixedLaps);
+  setVal('inp-fpl', s.fpl);
+  setVal('inp-lt-m', s.ltM);
+  setVal('inp-lt-s', s.ltS);
+  setVal('inp-tank', s.tank);
+  setVal('inp-pitloss', s.pitLoss);
+  setVal('game-input', s.game);
+  setVal('car-input', s.car);
+  setVal('track-input', s.track);
+
+  if (s.safetyLaps != null && s.safetyLaps !== '') {
+    const n = parseInt(s.safetyLaps, 10);
+    if (!Number.isNaN(n)) {
+      safetyLaps = Math.max(0, Math.min(10, n));
+      document.getElementById('safety-val').textContent = safetyLaps;
+    }
+  }
+
+  if (s.example === false) {
+    dismissExampleNote();
+    ['inp-dur-a','inp-dur-b','inp-fixed-laps','inp-fpl','inp-lt-m','inp-lt-s','inp-tank','inp-pitloss']
+      .forEach(id => { const el = document.getElementById(id); if (el) delete el.dataset.example; });
+  }
+}
 function mergeUniq(a, b) { return [...new Set([...(a||[]), ...(b||[])])]; }
 function mkKey(game, car, track, mode) { return `${game||''}||${car||''}||${track||''}||${mode||'sprint'}`; }
 
@@ -2273,6 +2346,7 @@ function showIncomplete(missing) {
   document.getElementById('btn-copy').classList.add('hidden');
   document.getElementById('result-warning').classList.add('hidden');
   paintLiveFuel(null, missing && missing.length ? 'Enter ' + joinFields(missing) : 'Enter the race numbers');
+  saveLastRace();
 }
 
 function calculate(opts = {}) {
@@ -2467,6 +2541,7 @@ function calculate(opts = {}) {
   document.getElementById('btn-copy').classList.remove('hidden');
 
   if (opts.scroll) scrollIntoAppView(resSec);
+  saveLastRace();
 }
 
 // Scroll an element to the top of the visible column, under the sticky header.
@@ -2601,6 +2676,7 @@ function saveCombo() {
   };
   lsSet(LS_SESSIONS, sessions);
   lastPrefillKey = key; // this combo's values are now the current inputs
+  saveLastRace();
   toast(`Saved: ${[game,car,track].filter(Boolean).join(' — ')}`, 2500, 'check');
 }
 
