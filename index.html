@@ -792,6 +792,44 @@ input  { font-family: var(--font); }
   font-weight: 400;
   margin-left: 3px;
 }
+/* On a wide window, move the fuel bar beside the form when the bottom bar
+   would cover the tank card. The phone bar stays above the tabs. */
+.calc-dock.dock-aside {
+  left: auto;
+  right: 24px;
+  top: 88px;
+  bottom: auto;
+  transform: none;
+  width: 230px;
+  max-width: 230px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+}
+.calc-dock.dock-aside .live-fuel {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.calc-dock.dock-aside .live-fuel-value { font-size: 28px; }
+
+/* Desktop windows are taller than a phone, but the pinned fuel bar still
+   covers the tank field at the top of a 1280×900 page. Tighten the desktop
+   stack so that field sits fully above the bar. Phone spacing stays as it is. */
+@media (min-width: 720px) {
+  .header { padding: 6px 20px 4px; }
+  .scroll-area { padding-top: 6px; }
+  .mode-opt { padding: 6px 8px; }
+  .mode-opt small { margin-top: 1px; }
+  .card { padding: 8px 0 10px; }
+  .card-header { padding-bottom: 4px; }
+  .card-body { gap: 6px; }
+  .seg-btn { padding: 8px; }
+  .num-input { padding: 4px; font-size: 24px; }
+  .value-input { padding: 8px 14px; }
+  .field { gap: 4px; }
+  #card-safety { padding-bottom: 4px; }
+}
 
 /* Short windows (the phone layout is tuned for 844px). Keep the lap-time
    field above the pinned fuel bar instead of letting the dock cover it. */
@@ -1953,6 +1991,7 @@ async function init() {
   raceReady = true;
   document.getElementById('page-calc').addEventListener('input', onFormInput);
   calculate({ live: true });
+  window.addEventListener('resize', placeFuelDock);
 }
 
 function closeDdsOnOutside(e) {
@@ -2201,7 +2240,9 @@ function placeDd(t) {
   if (!wrap || !dd) return;
   const rect = wrap.getBoundingClientRect();
   const dock = document.getElementById('calc-dock');
-  const limit = dock ? dock.getBoundingClientRect().top : window.innerHeight;
+  const dockBox = dock ? dock.getBoundingClientRect() : null;
+  const dockCoversColumn = dockBox && dockBox.left < rect.right && dockBox.right > rect.left;
+  const limit = dockCoversColumn ? dockBox.top : window.innerHeight;
   dd.classList.toggle('drop-up', rect.bottom + 180 > limit && rect.top > 200);
 }
 
@@ -2576,6 +2617,7 @@ function showIncomplete(missing) {
   document.getElementById('save-target')?.classList.add('hidden');
   paintLiveFuel(null, missing && missing.length ? 'Enter ' + joinFields(missing) : 'Enter the race numbers');
   saveLastRace();
+  placeFuelDock();
 }
 
 function calculate(opts = {}) {
@@ -2785,6 +2827,20 @@ function calculate(opts = {}) {
 
   if (opts.scroll) scrollIntoAppView(resSec);
   saveLastRace();
+  placeFuelDock();
+}
+
+// Keep the tank card clear of the pinned fuel bar on a wide window.
+// If the bottom bar would cover that card, park the bar beside the form.
+function placeFuelDock() {
+  const dock = document.getElementById('calc-dock');
+  const card = document.getElementById('card-tank');
+  if (!dock || !card) return;
+  dock.classList.remove('dock-aside');
+  if (window.innerWidth < 980) return;
+  const dockTop = dock.getBoundingClientRect().top;
+  const cardBottom = card.getBoundingClientRect().bottom;
+  if (cardBottom > dockTop - 4) dock.classList.add('dock-aside');
 }
 
 // Scroll an element to the top of the visible column, under the sticky header.
