@@ -240,7 +240,7 @@ input  { font-family: var(--font); }
 .page { display: none; flex: 1; overflow-y: auto; }
 .page.active { display: block; }
 .scroll-area { padding: 10px 16px 8px; display: flex; flex-direction: column; gap: 0; }
-/* Room to scroll the last card clear of the pinned Calculate bar */
+/* Room to scroll the last card clear of the pinned fuel bar */
 #page-calc { padding-bottom: calc(var(--dock-h) + 28px); }
 
 /* ═══════════════════════════════════════
@@ -676,9 +676,9 @@ input  { font-family: var(--font); }
 }
 
 /* ═══════════════════════════════════════
-   CALCULATE BUTTON
+   LIVE FUEL BAR
 ═══════════════════════════════════════ */
-/* Pinned above the tab bar so Calculate stays on the first screen */
+/* Pinned above the tab bar so the fuel stays on the first screen */
 .calc-dock {
   position: fixed;
   left: 50%;
@@ -687,26 +687,47 @@ input  { font-family: var(--font); }
   width: 100%;
   max-width: 480px;
   z-index: 180;
-  padding: 8px 16px;
+  padding: 8px 16px 10px;
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
-.calc-btn {
-  width: 100%;
-  padding: 16px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  border-radius: var(--r);
-  transition: background 0.15s, transform 0.1s;
+.live-fuel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
 }
-.calc-btn:active { background: var(--accent-press); transform: scale(0.98); }
+.live-fuel-copy { min-width: 0; }
+.live-fuel-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.live-fuel-sub {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+.live-fuel-value {
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+}
+.live-fuel-value .result-unit-inline {
+  font-size: 16px;
+  font-weight: 400;
+  margin-left: 3px;
+}
 
 /* Short windows (the phone layout is tuned for 844px). Keep the lap-time
-   field above the pinned button instead of letting the dock cover it. */
+   field above the pinned fuel bar instead of letting the dock cover it. */
 @media (max-height: 820px) {
   .header { padding: 8px 20px 4px; }
   .scroll-area { padding-top: 6px; }
@@ -1472,8 +1493,8 @@ input  { font-family: var(--font); }
         </div>
       </div>
 
-      <!-- Results (hidden until calculated) -->
-      <div class="results-card card-clip hidden slide-up" id="results-section">
+      <!-- Results (shown for the current inputs) -->
+      <div class="results-card card-clip hidden" id="results-section">
 
         <div class="results-header">Results</div>
 
@@ -1512,7 +1533,7 @@ input  { font-family: var(--font); }
       </div>
 
       <!-- Car / Track / Game — optional, only used to save and reload a setup.
-           Lives under the results so it isn't between the race inputs and Calculate. -->
+           Lives under the results so it isn't between the race inputs and the fuel. -->
       <div class="card" id="card-combo" style="overflow:visible;z-index:10;">
         <div class="card-header">
           <span>Car · track · game <span class="card-header-hint">Optional</span></span>
@@ -1565,15 +1586,21 @@ input  { font-family: var(--font); }
         </div>
       </div>
 
-      <!-- Save + copy buttons (shown after calculate) -->
+      <!-- Save + copy buttons (shown when the current inputs produce a result) -->
       <button class="save-btn hidden" id="btn-save" onclick="saveCombo()">SAVE THIS COMBO</button>
       <button class="copy-btn hidden" id="btn-copy" onclick="copySummary()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
     <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy Summary</button>
 
     </div><!-- /scroll-area -->
 
-    <div class="calc-dock" id="calc-dock">
-      <button class="calc-btn" type="button" onclick="calculate()">CALCULATE FUEL</button>
+    <div class="calc-dock" id="calc-dock" aria-live="polite">
+      <div class="live-fuel">
+        <div class="live-fuel-copy">
+          <div class="live-fuel-label">Fuel required</div>
+          <div class="live-fuel-sub" id="live-fuel-sub">Updates as you change the race</div>
+        </div>
+        <div class="live-fuel-value" id="live-fuel-value">—<span class="result-unit-inline">L</span></div>
+      </div>
     </div>
   </div><!-- /page-calc -->
 
@@ -1733,6 +1760,7 @@ async function init() {
   // yet, and convert fuel/tank if they already prefer gallons.
   settleExampleDefaults();
   document.getElementById('page-calc').addEventListener('input', onFormInput);
+  calculate({ live: true });
 }
 
 function closeDdsOnOutside(e) {
@@ -1777,7 +1805,7 @@ function setCalcMode(m) {
   document.getElementById('tank-hint').textContent =
     m==='sprint' ? "Warns you if the fuel needed won't fit in the tank"
                  : 'Found in car spec or setup screen';
-  clearResults();
+  calculate({ live: true });
 }
 
 // ════════════════════════════════
@@ -1791,6 +1819,7 @@ function setFormat(f) {
   document.getElementById('input-laps').classList.toggle('hidden',  f==='timed');
   document.getElementById('field-laptime').classList.toggle('hidden', f==='laps');
   hideToast();
+  calculate({ live: true });
 }
 
 // ════════════════════════════════
@@ -1822,7 +1851,7 @@ function setUnit(u, convert = true) {
   fuelUnit = u;
   lsSet(LS_UNIT, u);
   paintUnit();
-  clearResults();
+  calculate({ live: true });
 }
 
 // ════════════════════════════════
@@ -1832,6 +1861,7 @@ function stepSafety(d) {
   safetyLaps = Math.max(0, Math.min(10, safetyLaps + d));
   document.getElementById('safety-val').textContent = safetyLaps;
   clearStaleWarning();
+  calculate({ live: true });
 }
 
 // ════════════════════════════════
@@ -1857,7 +1887,7 @@ function openDd(t) {
   placeDd(t);
 }
 
-// Open upward when the pinned Calculate bar would cover a downward list.
+// Open upward when the pinned fuel bar would cover a downward list.
 function placeDd(t) {
   const wrap = document.getElementById(t + '-wrap');
   const dd = document.getElementById(t + '-dd');
@@ -1984,6 +2014,7 @@ function checkCombo(prefill = false) {
     }
     dismissExampleNote();
     toast(`Loaded: ${car||track}`, 2500, 'bolt');
+    calculate({ live: true });
     // Inputs sit above this card — bring the filled fuel field into view.
     scrollIntoAppView(document.getElementById('inp-fpl'));
   }
@@ -2054,6 +2085,7 @@ function onFormInput(e) {
     dismissExampleNote();
   }
   clearStaleWarning();
+  calculate({ live: true });
 }
 
 function dismissExampleNote() {
@@ -2213,8 +2245,31 @@ function describeStopAdds(stopFuels, u) {
 // ════════════════════════════════
 //  CALCULATE
 // ════════════════════════════════
-function calculate() {
-  hideToast();
+function paintLiveFuel(totalFuel, sub) {
+  const u = uLabel();
+  const unit = u === 'gal' ? 'GAL' : 'L';
+  const valueEl = document.getElementById('live-fuel-value');
+  const subEl = document.getElementById('live-fuel-sub');
+  if (valueEl) {
+    valueEl.innerHTML = totalFuel == null
+      ? `—<span class="result-unit-inline">${unit}</span>`
+      : `${totalFuel}<span class="result-unit-inline">${unit}</span>`;
+  }
+  if (subEl) subEl.textContent = sub || '';
+}
+
+function showIncomplete(missing) {
+  lastResult = null;
+  document.getElementById('results-section').classList.add('hidden');
+  document.getElementById('btn-save').classList.add('hidden');
+  document.getElementById('btn-copy').classList.add('hidden');
+  document.getElementById('result-warning').classList.add('hidden');
+  paintLiveFuel(null, missing && missing.length ? 'Enter ' + joinFields(missing) : 'Enter the race numbers');
+}
+
+function calculate(opts = {}) {
+  const live = !!opts.live;
+  if (!live) hideToast();
   const fpl    = parseFloat(val('inp-fpl'));
   const safety = safetyLaps;
   const u      = uLabel();
@@ -2237,12 +2292,20 @@ function calculate() {
     if (!(hrs0 * 3600 + min0 * 60)) missing.push('race duration');
     if (!ltSec) missing.push('average lap time');
   }
-  if (missing.length) { toast('Enter ' + joinFields(missing), 2500, 'alert'); return; }
+  if (missing.length) {
+    if (live) { showIncomplete(missing); return; }
+    toast('Enter ' + joinFields(missing), 2500, 'alert');
+    return;
+  }
 
   let maxPerFill = null;
   if (calcMode === 'endurance') {
     maxPerFill = Math.floor(tank / fpl);
-    if (maxPerFill < 1) { toast('Fuel per lap exceeds tank capacity — check your numbers', 2500, 'alert'); return; }
+    if (maxPerFill < 1) {
+      if (live) { showIncomplete([]); paintLiveFuel(null, 'Fuel per lap exceeds tank capacity'); return; }
+      toast('Fuel per lap exceeds tank capacity — check your numbers', 2500, 'alert');
+      return;
+    }
   }
 
   const pitLoss = calcMode === 'endurance' ? Math.max(0, parseFloat(val('inp-pitloss')) || 0) : 0;
@@ -2302,6 +2365,7 @@ function calculate() {
   const durMin = parseInt(val('inp-dur-b')) || 0;
   const fixedLaps = parseInt(val('inp-fixed-laps')) || 0;
 
+  const prevFuel = lastResult ? lastResult.totalFuel : null;
   lastResult = { fpl, safety, raceLaps, totalLaps, totalFuel, minStops, numStints, stintLaps, stintFuel, stintLapsList,
     stopSummary: stopAdds.summary, startedAtZero, tank, ltSec,
     raceFormat, durHrs, durMin, fixedLaps, calcMode, pitLoss, unit: fuelUnit };
@@ -2310,11 +2374,6 @@ function calculate() {
   const resSec = document.getElementById('results-section');
   resSec.classList.remove('hidden');
 
-  // Fuel hero
-  const fuelEl = document.getElementById('res-fuel');
-  fuelEl.innerHTML = `${totalFuel}<span class="result-unit-inline">${u === 'gal' ? 'GAL' : 'L'}</span>`;
-  numPop('res-fuel');
-
   // Sub label — the equation is written out so race laps and fuel laps can't be confused.
   let fuelSub = safety > 0
     ? `${raceLaps} race + ${safety} safety = ${totalLaps} laps × ${fpl}${u}/lap`
@@ -2322,6 +2381,12 @@ function calculate() {
   if (raceFormat === 'timed' && startedAtZero) {
     fuelSub += ' · includes the lap started as the timer hit zero';
   }
+
+  // Fuel hero
+  const fuelEl = document.getElementById('res-fuel');
+  fuelEl.innerHTML = `${totalFuel}<span class="result-unit-inline">${u === 'gal' ? 'GAL' : 'L'}</span>`;
+  if (prevFuel != null && prevFuel !== totalFuel) numPop('res-fuel');
+  paintLiveFuel(totalFuel, fuelSub);
   document.getElementById('res-fuel-sub').textContent = fuelSub;
 
   // Expected Laps is the race distance. Safety laps are fuel only, so the
@@ -2393,8 +2458,7 @@ function calculate() {
   document.getElementById('btn-save').classList.remove('hidden');
   document.getElementById('btn-copy').classList.remove('hidden');
 
-  // Wait out the slide-up animation so the scroll target isn't still translating.
-  setTimeout(() => scrollIntoAppView(resSec), 320);
+  if (opts.scroll) scrollIntoAppView(resSec);
 }
 
 // Scroll an element to the top of the visible column, under the sticky header.
@@ -2446,15 +2510,6 @@ function renderStintBar(lapsList, fpl) {
     li.innerHTML = `<div class="stint-dot" style="background:${col}"></div>S${i+1}: ${laps} laps — ~${fuel}${u}`;
     leg.appendChild(li);
   }
-}
-
-function clearResults() {
-  document.getElementById('results-section').classList.add('hidden');
-  document.getElementById('btn-save').classList.add('hidden');
-  document.getElementById('btn-copy').classList.add('hidden');
-  document.getElementById('result-warning').classList.add('hidden');
-  hideToast();
-  lastResult = null;
 }
 
 // ════════════════════════════════
@@ -2510,7 +2565,7 @@ function saveCombo() {
   const car   = val('car-input');
   const track = val('track-input');
   if (!car && !track) { toast('Select at least a car or track', 2500, 'alert'); return; }
-  if (!lastResult)    { toast('Calculate first', 2500, 'alert'); return; }
+  if (!lastResult)    { toast('Enter the race numbers first', 2500, 'alert'); return; }
 
   const sessions = lsGet(LS_SESSIONS) || {};
   const key = mkKey(game, car, track, calcMode);
@@ -2552,7 +2607,7 @@ function renderSaved() {
   if (!keys.length) {
     wrap.innerHTML = `<div class="empty-saved">
       <div class="empty-icon">${icon('list')}</div>
-      <p>No saved combos yet.<br>Calculate a race and tap Save.</p>
+      <p>No saved combos yet.<br>Save a race from the calculator.</p>
     </div>`;
     return;
   }
@@ -2735,7 +2790,7 @@ function loadCombo(key) {
   if (s.track) document.getElementById('track-input').value = s.track;
 
   lastPrefillKey = key; // already filled — don't re-prefill on combo focus
-  clearResults();
+  calculate({ live: true });
   toast(`Loaded ${s.calcMode === 'endurance' ? 'Endurance' : 'Sprint'}: ${[s.car, s.track].filter(Boolean).join(' @ ')}`);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
