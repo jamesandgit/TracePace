@@ -812,6 +812,7 @@ input  { font-family: var(--font); }
   gap: 6px;
 }
 .calc-dock.dock-aside .live-fuel-value { font-size: 28px; }
+.calc-dock.dock-hidden { display: none; }
 
 /* Desktop windows are taller than a phone, but the pinned fuel bar still
    covers the tank field at the top of a 1280×900 page. Tighten the desktop
@@ -1991,7 +1992,8 @@ async function init() {
   raceReady = true;
   document.getElementById('page-calc').addEventListener('input', onFormInput);
   calculate({ live: true });
-  window.addEventListener('resize', placeFuelDock);
+  window.addEventListener('resize', () => { placeFuelDock(); syncFuelDock(); });
+  window.addEventListener('scroll', syncFuelDock, { passive: true });
 }
 
 function closeDdsOnOutside(e) {
@@ -2618,6 +2620,7 @@ function showIncomplete(missing) {
   paintLiveFuel(null, missing && missing.length ? 'Enter ' + joinFields(missing) : 'Enter the race numbers');
   saveLastRace();
   placeFuelDock();
+  syncFuelDock();
 }
 
 function calculate(opts = {}) {
@@ -2828,6 +2831,27 @@ function calculate(opts = {}) {
   if (opts.scroll) scrollIntoAppView(resSec);
   saveLastRace();
   placeFuelDock();
+  syncFuelDock();
+}
+
+// Hide the pinned bar while the results fuel figure is on screen, so the
+// same number is not shown twice. Show it again when that figure scrolls away.
+function syncFuelDock() {
+  const dock = document.getElementById('calc-dock');
+  const results = document.getElementById('results-section');
+  const fuel = document.getElementById('res-fuel');
+  if (!dock || !results || !fuel) return;
+  let hide = false;
+  if (!results.classList.contains('hidden')) {
+    const box = fuel.getBoundingClientRect();
+    const tab = document.querySelector('.tab-bar');
+    const limit = tab ? tab.getBoundingClientRect().top : window.innerHeight;
+    // Hide only when the results figure itself is fully readable, not merely
+    // peeking out from behind the tab bar.
+    hide = box.height > 0 && box.top >= 0 && box.bottom <= limit;
+  }
+  dock.classList.toggle('dock-hidden', hide);
+  dock.setAttribute('aria-hidden', hide ? 'true' : 'false');
 }
 
 // Keep the tank card clear of the pinned fuel bar on a wide window.

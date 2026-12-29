@@ -1,4 +1,4 @@
-const CACHE = 'tracepace-v17';
+const CACHE = 'tracepace-v18';
 const ASSETS = [
   './',
   './index.html',
