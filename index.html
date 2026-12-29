@@ -1121,6 +1121,7 @@ input  { font-family: var(--font); }
 }
 .copy-btn .ico { width: 16px; height: 16px; }
 .copy-btn:active { background: var(--bg-muted); }
+.copy-btn + .copy-btn { margin-top: 8px; }
 
 /* Save button */
 .save-btn {
@@ -1809,6 +1810,7 @@ input  { font-family: var(--font); }
       <button class="save-btn hidden" id="btn-save" onclick="saveCombo()">SAVE THIS COMBO</button>
       <button class="copy-btn hidden" id="btn-copy" onclick="copySummary()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
     <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy Summary</button>
+      <button class="copy-btn hidden" id="btn-share" onclick="copyRaceLink()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Copy Link</button>
 
     </div><!-- /scroll-area -->
 
@@ -1988,7 +1990,10 @@ async function init() {
   // Example numbers are real values. Mark the ones the user has not edited
   // yet, and convert fuel/tank if they already prefer gallons.
   settleExampleDefaults();
-  restoreLastRace();
+  const shared = sharedRaceFromUrl();
+  if (shared) applySharedRace(shared);
+  else restoreLastRace();
+  if (shared) clearSharedRaceFromUrl();
   raceReady = true;
   document.getElementById('page-calc').addEventListener('input', onFormInput);
   calculate({ live: true });
@@ -2123,6 +2128,84 @@ function restoreLastRace() {
     ['inp-dur-a','inp-dur-b','inp-fixed-laps','inp-fpl','inp-lt-m','inp-lt-s','inp-tank','inp-pitloss']
       .forEach(id => { const el = document.getElementById(id); if (el) delete el.dataset.example; });
   }
+}
+
+// A shared link carries the race in the query string. No account or server.
+const SHARE_KEYS = ['m', 'fmt', 'hrs', 'min', 'laps', 'fpl', 'ltm', 'lts', 'safe', 'tank', 'pit', 'u', 'car', 'track', 'game'];
+
+function sharedRaceFromUrl() {
+  const q = new URLSearchParams(location.search);
+  return SHARE_KEYS.some(k => q.has(k)) ? q : null;
+}
+
+function raceShareUrl() {
+  const s = readLastRace();
+  const q = new URLSearchParams();
+  q.set('m', s.calcMode === 'endurance' ? 'endurance' : 'sprint');
+  q.set('fmt', s.raceFormat === 'laps' ? 'laps' : 'timed');
+  q.set('hrs', s.durHrs);
+  q.set('min', s.durMin);
+  q.set('laps', s.fixedLaps);
+  q.set('fpl', s.fpl);
+  q.set('ltm', s.ltM);
+  q.set('lts', s.ltS);
+  q.set('safe', String(s.safetyLaps));
+  q.set('tank', s.tank);
+  q.set('pit', s.pitLoss);
+  q.set('u', s.fuelUnit === 'gal' ? 'gal' : 'L');
+  if (s.game) q.set('game', s.game);
+  if (s.car) q.set('car', s.car);
+  if (s.track) q.set('track', s.track);
+  const url = new URL(location.href);
+  url.search = q.toString();
+  url.hash = '';
+  return url.toString();
+}
+
+function applySharedRace(q) {
+  const unit = q.get('u') === 'gal' ? 'gal' : 'L';
+  if (unit !== fuelUnit) setUnit(unit, false);
+
+  const mode = q.get('m');
+  if (mode === 'sprint' || mode === 'endurance') setCalcMode(mode);
+  const fmt = q.get('fmt');
+  if (fmt === 'timed' || fmt === 'laps') setFormat(fmt);
+
+  const setVal = (id, key) => {
+    if (!q.has(key)) return;
+    const el = document.getElementById(id);
+    if (el) el.value = q.get(key);
+  };
+  setVal('inp-dur-a', 'hrs');
+  setVal('inp-dur-b', 'min');
+  setVal('inp-fixed-laps', 'laps');
+  setVal('inp-fpl', 'fpl');
+  setVal('inp-lt-m', 'ltm');
+  setVal('inp-lt-s', 'lts');
+  setVal('inp-tank', 'tank');
+  setVal('inp-pitloss', 'pit');
+  setVal('game-input', 'game');
+  setVal('car-input', 'car');
+  setVal('track-input', 'track');
+
+  if (q.has('safe')) {
+    const n = parseInt(q.get('safe'), 10);
+    if (!Number.isNaN(n)) {
+      safetyLaps = Math.max(0, Math.min(10, n));
+      document.getElementById('safety-val').textContent = safetyLaps;
+    }
+  }
+
+  dismissExampleNote();
+  ['inp-dur-a','inp-dur-b','inp-fixed-laps','inp-fpl','inp-lt-m','inp-lt-s','inp-tank','inp-pitloss']
+    .forEach(id => { const el = document.getElementById(id); if (el) delete el.dataset.example; });
+}
+
+function clearSharedRaceFromUrl() {
+  if (!location.search) return;
+  const url = new URL(location.href);
+  url.search = '';
+  history.replaceState(null, '', url.pathname + url.hash);
 }
 function mergeUniq(a, b) { return [...new Set([...(a||[]), ...(b||[])])]; }
 function mkKey(game, car, track, mode) { return `${game||''}||${car||''}||${track||''}||${mode||'sprint'}`; }
@@ -2613,6 +2696,7 @@ function showIncomplete(missing) {
   document.getElementById('results-section').classList.add('hidden');
   document.getElementById('btn-save').classList.add('hidden');
   document.getElementById('btn-copy').classList.add('hidden');
+  document.getElementById('btn-share').classList.add('hidden');
   document.getElementById('result-warning').classList.add('hidden');
   document.getElementById('stop-adds')?.classList.add('hidden');
   document.getElementById('pit-window')?.classList.add('hidden');
@@ -2827,6 +2911,7 @@ function calculate(opts = {}) {
   // Show save + copy buttons
   document.getElementById('btn-save').classList.remove('hidden');
   document.getElementById('btn-copy').classList.remove('hidden');
+  document.getElementById('btn-share').classList.remove('hidden');
 
   if (opts.scroll) scrollIntoAppView(resSec);
   saveLastRace();
@@ -3075,6 +3160,29 @@ function copySummary() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text)
       .then(() => toast('Copied to clipboard', 2500, 'check'))
+      .catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function copyRaceLink() {
+  if (!lastResult) return;
+  const text = raceShareUrl();
+
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Link copied', 2500, 'check'); }
+    catch { toast('Copy failed', 2500, 'alert'); }
+    ta.remove();
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('Link copied', 2500, 'check'))
       .catch(fallback);
   } else {
     fallback();

@@ -22,7 +22,7 @@ Endurance uses tank capacity to set stint length and the minimum number of stops
 
 Fuel can be entered in litres or gallons. Switching units converts the numbers, and the choice is remembered.
 
-The last race on that device is remembered and restored the next time you open the calculator. You can also save a race as a car, track, and game combo and load it again from the Saved tab. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
+The last race on that device is remembered and restored the next time you open the calculator. You can also save a race as a car, track, and game combo and load it again from the Saved tab. Copy Summary copies the result as text. Copy Link copies a link that opens the same race, including the mode, format, duration or laps, fuel, lap time, safety margin, tank, pit time, units, and car, track, and game when those are set. Opening that link fills the calculator and does not change saved combos. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
 
 Light and dark can follow the device, or you can choose light or dark. That choice is remembered on the device.
 
