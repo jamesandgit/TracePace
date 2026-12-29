@@ -12,7 +12,7 @@ Add it to your phone's home screen from the browser. It installs as an app and, 
 
 Sprint plans a single stint. Endurance plans stints, pit stops, and the time lost in the pits.
 
-The example race is filled in, and the fuel for the current inputs is shown straight away. Change a number and the fuel updates with it. On a desktop window the tank field stays clear of the pinned fuel bar.
+The example race is filled in, and the fuel for the current inputs is shown straight away. Change a number and the fuel updates with it. On a desktop window the tank field stays clear of the pinned fuel bar. The pinned bar hides while the results fuel is on screen, and comes back when that figure scrolls away.
 
 A race is timed (hours and minutes) or a fixed number of laps. On a timed race the lap count rounds up to the lap the leader finishes after the timer, and includes one more lap if the time divides exactly by the lap time. On an endurance timed race, pit time loss shortens the green-flag time and can change that count.
 
