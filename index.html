@@ -940,6 +940,39 @@ input  { font-family: var(--font); }
   line-height: 1.45;
   color: var(--text-secondary);
 }
+.pit-window {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.pit-window-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.pit-window-copy {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.pit-window-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
+.pit-window-row:first-of-type { border-top: none; }
+.pit-window-laps {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
 .stint-leg {
   display: flex;
   align-items: center;
@@ -1592,6 +1625,13 @@ input  { font-family: var(--font); }
         <div class="stop-adds hidden" id="stop-adds">
           <div class="stop-adds-label">Fuel to add at each stop</div>
           <div id="stop-adds-list"></div>
+        </div>
+
+        <!-- Earliest and latest lap for each endurance stop. Sprint has no stops. -->
+        <div class="pit-window hidden" id="pit-window">
+          <div class="pit-window-label">Pit window</div>
+          <div class="pit-window-copy" id="pit-window-copy"></div>
+          <div id="pit-window-list"></div>
         </div>
 
         <!-- Fuel per lap that drops one stop, when a stop is still planned. -->
@@ -2409,6 +2449,7 @@ function showIncomplete(missing) {
   document.getElementById('btn-copy').classList.add('hidden');
   document.getElementById('result-warning').classList.add('hidden');
   document.getElementById('stop-adds')?.classList.add('hidden');
+  document.getElementById('pit-window')?.classList.add('hidden');
   document.getElementById('save-target')?.classList.add('hidden');
   paintLiveFuel(null, missing && missing.length ? 'Enter ' + joinFields(missing) : 'Enter the race numbers');
   saveLastRace();
@@ -2555,6 +2596,7 @@ function calculate(opts = {}) {
     document.getElementById('result-summary').classList.add('hidden');
     document.getElementById('stint-section').classList.add('hidden');
     document.getElementById('stop-adds').classList.add('hidden');
+    document.getElementById('pit-window').classList.add('hidden');
     // Sprint has no planned stops. A target is useful only when a tank is
     // entered and the fuel needed does not fit, so one stop would be required.
     const sprintStops = (tank && totalFuel > tank) ? 1 : 0;
@@ -2598,6 +2640,8 @@ function calculate(opts = {}) {
 
     renderStintBar(stintLapsList, fpl);
     renderStopAdds(stintLapsList, stintFuels, u);
+    const windows = renderPitWindow(totalLaps, maxPerFill, minStops, safety);
+    lastResult.pitWindows = windows;
     const endSave = renderSaveTarget({ tank, fpl, totalLaps, stopsNow: minStops, u, sprint: false });
     lastResult.saveTarget = endSave ? endSave.target : null;
     lastResult.saveStops = endSave ? endSave.stops : null;
@@ -2715,6 +2759,50 @@ function renderSaveTarget(opts) {
   return found;
 }
 
+// Earliest lap: the tanks left after this stop can still cover the rest.
+// Latest lap: the fills used up to this stop can reach that lap, and a lap remains.
+// Lap numbers follow the fuel distance, including safety laps, same as the stint plan.
+function pitWindows(totalLaps, maxPerFill, minStops) {
+  if (!(totalLaps > 1) || !(maxPerFill > 0) || minStops < 1) return [];
+  const windows = [];
+  for (let k = 1; k <= minStops; k++) {
+    const fillsLeft = minStops - k + 1;
+    let earliest = Math.max(1, totalLaps - fillsLeft * maxPerFill);
+    let latest = Math.min(totalLaps - 1, k * maxPerFill);
+    if (k > 1) earliest = Math.max(earliest, windows[k - 2].earliest + 1);
+    windows.push({ stop: k, earliest, latest });
+  }
+  for (let i = windows.length - 2; i >= 0; i--) {
+    windows[i].latest = Math.min(windows[i].latest, windows[i + 1].latest - 1);
+  }
+  if (windows.some(w => w.earliest > w.latest)) return [];
+  return windows;
+}
+
+function renderPitWindow(totalLaps, maxPerFill, minStops, safety) {
+  const wrap = document.getElementById('pit-window');
+  const copyEl = document.getElementById('pit-window-copy');
+  const list = document.getElementById('pit-window-list');
+  if (!wrap || !copyEl || !list) return [];
+  const windows = pitWindows(totalLaps, maxPerFill, minStops);
+  if (!windows.length) {
+    wrap.classList.add('hidden');
+    copyEl.textContent = '';
+    list.innerHTML = '';
+    return [];
+  }
+  const lapNote = safety > 0
+    ? `Lap numbers count the ${totalLaps} fuel laps, including the safety margin, same as the stint plan.`
+    : `Lap numbers count the ${totalLaps} fuel laps, same as the stint plan.`;
+  copyEl.textContent = `The earliest lap is the first lap a stop can happen and still leave enough fuel after it. The latest lap is the last lap before the tank runs out. ${lapNote}`;
+  list.innerHTML = windows.map(w => {
+    const laps = w.earliest === w.latest ? `Lap ${w.earliest}` : `Laps ${w.earliest}–${w.latest}`;
+    return `<div class="pit-window-row"><span>Stop ${w.stop}</span><span class="pit-window-laps">${laps}</span></div>`;
+  }).join('');
+  wrap.classList.remove('hidden');
+  return windows;
+}
+
 // Each stop fills the car for the stint it is about to run. Sprint has no stops.
 function renderStopAdds(stintLapsList, stintFuels, u) {
   const wrap = document.getElementById('stop-adds');
@@ -2757,6 +2845,12 @@ function copySummary() {
     const stintText = describeStints(r.stintLapsList || [r.stintLaps]);
     lines.push(`Stops: ${r.minStops} · ${stintText}`
       + (r.stopSummary ? ` · ${r.stopSummary}` : ''));
+  }
+  if (r.pitWindows && r.pitWindows.length) {
+    const bits = r.pitWindows.map(w => w.earliest === w.latest
+      ? `stop ${w.stop} lap ${w.earliest}`
+      : `stop ${w.stop} laps ${w.earliest}–${w.latest}`);
+    lines.push(`Pit window: ${bits.join(' · ')}`);
   }
   if (r.saveTarget != null) {
     const stopWord = r.saveStops === 0 ? 'no stop' : `${r.saveStops} stop${r.saveStops === 1 ? '' : 's'}`;
