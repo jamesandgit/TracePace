@@ -917,6 +917,29 @@ input  { font-family: var(--font); }
   color: var(--accent-text);
   white-space: nowrap;
 }
+.save-target {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.save-target-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.save-target-value {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--accent-text);
+  line-height: 1.2;
+}
+.save-target-copy {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
 .stint-leg {
   display: flex;
   align-items: center;
@@ -1569,6 +1592,13 @@ input  { font-family: var(--font); }
         <div class="stop-adds hidden" id="stop-adds">
           <div class="stop-adds-label">Fuel to add at each stop</div>
           <div id="stop-adds-list"></div>
+        </div>
+
+        <!-- Fuel per lap that drops one stop, when a stop is still planned. -->
+        <div class="save-target hidden" id="save-target">
+          <div class="save-target-label">Fuel-saving target</div>
+          <div class="save-target-value" id="save-target-value"></div>
+          <div class="save-target-copy" id="save-target-copy"></div>
         </div>
 
       </div>
@@ -2379,6 +2409,7 @@ function showIncomplete(missing) {
   document.getElementById('btn-copy').classList.add('hidden');
   document.getElementById('result-warning').classList.add('hidden');
   document.getElementById('stop-adds')?.classList.add('hidden');
+  document.getElementById('save-target')?.classList.add('hidden');
   paintLiveFuel(null, missing && missing.length ? 'Enter ' + joinFields(missing) : 'Enter the race numbers');
   saveLastRace();
 }
@@ -2524,6 +2555,12 @@ function calculate(opts = {}) {
     document.getElementById('result-summary').classList.add('hidden');
     document.getElementById('stint-section').classList.add('hidden');
     document.getElementById('stop-adds').classList.add('hidden');
+    // Sprint has no planned stops. A target is useful only when a tank is
+    // entered and the fuel needed does not fit, so one stop would be required.
+    const sprintStops = (tank && totalFuel > tank) ? 1 : 0;
+    const sprintSave = renderSaveTarget({ tank, fpl, totalLaps, stopsNow: sprintStops, u, sprint: true });
+    lastResult.saveTarget = sprintSave ? sprintSave.target : null;
+    lastResult.saveStops = sprintSave ? sprintSave.stops : null;
   } else {
     const sameStints = stintLapsList.every(n => n === stintLapsList[0]);
     const tankLaps = tank ? Math.floor(tank / fpl) : null;
@@ -2561,6 +2598,9 @@ function calculate(opts = {}) {
 
     renderStintBar(stintLapsList, fpl);
     renderStopAdds(stintLapsList, stintFuels, u);
+    const endSave = renderSaveTarget({ tank, fpl, totalLaps, stopsNow: minStops, u, sprint: false });
+    lastResult.saveTarget = endSave ? endSave.target : null;
+    lastResult.saveStops = endSave ? endSave.stops : null;
   }
 
   // Sprint warning when the fuel needed exceeds the (optional) tank
@@ -2631,6 +2671,50 @@ function renderStintBar(lapsList, fpl) {
   }
 }
 
+// Fuel per lap that covers the current lap count with one fewer stop.
+// Uses the same floor(tank / fuel per lap) rule as the stop count.
+// Rounded down to 0.01 so the figure shown still reaches that lap count.
+function fuelSaveTarget(tank, fpl, totalLaps, stopsNow) {
+  if (!(tank > 0) || !(fpl > 0) || !(totalLaps > 0) || stopsNow < 1) return null;
+  const fills = stopsNow; // one fewer stop means this many tank fills
+  const lapsPerFill = Math.ceil(totalLaps / fills);
+  let target = Math.floor((tank / lapsPerFill) * 100 + 1e-9) / 100;
+  while (target > 0 && target < fpl) {
+    const perFill = Math.floor(tank / target);
+    const stops = perFill < 1 ? Infinity : Math.max(0, Math.ceil(totalLaps / perFill) - 1);
+    if (stops < stopsNow) return { target, stops };
+    target = +(target - 0.01).toFixed(2);
+  }
+  return null;
+}
+
+function renderSaveTarget(opts) {
+  const wrap = document.getElementById('save-target');
+  const valueEl = document.getElementById('save-target-value');
+  const copyEl = document.getElementById('save-target-copy');
+  if (!wrap || !valueEl || !copyEl) return null;
+  const { tank, fpl, totalLaps, stopsNow, u, sprint } = opts;
+  const found = fuelSaveTarget(tank, fpl, totalLaps, stopsNow);
+  if (!found) {
+    wrap.classList.add('hidden');
+    valueEl.textContent = '';
+    copyEl.textContent = '';
+    return null;
+  }
+  const unit = u === 'gal' ? 'gal' : 'L';
+  const saved = +(fpl - found.target).toFixed(2);
+  valueEl.textContent = `${found.target} ${unit}/lap`;
+  if (sprint) {
+    copyEl.textContent = `Use ${found.target} ${unit} per lap or less and these ${totalLaps} laps fit in one tank, so the race needs no stop. The plan above uses ${fpl} ${unit} per lap. That is ${saved} ${unit} per lap less.`;
+  } else if (found.stops === 0) {
+    copyEl.textContent = `Use ${found.target} ${unit} per lap or less and these ${totalLaps} laps need no stop. The plan above uses ${fpl} ${unit} per lap and needs ${stopsNow} stop${stopsNow === 1 ? '' : 's'}. That is ${saved} ${unit} per lap less.`;
+  } else {
+    copyEl.textContent = `Use ${found.target} ${unit} per lap or less and these ${totalLaps} laps need ${found.stops} stop${found.stops === 1 ? '' : 's'} instead of ${stopsNow}. The plan above uses ${fpl} ${unit} per lap. That is ${saved} ${unit} per lap less.`;
+  }
+  wrap.classList.remove('hidden');
+  return found;
+}
+
 // Each stop fills the car for the stint it is about to run. Sprint has no stops.
 function renderStopAdds(stintLapsList, stintFuels, u) {
   const wrap = document.getElementById('stop-adds');
@@ -2673,6 +2757,10 @@ function copySummary() {
     const stintText = describeStints(r.stintLapsList || [r.stintLaps]);
     lines.push(`Stops: ${r.minStops} · ${stintText}`
       + (r.stopSummary ? ` · ${r.stopSummary}` : ''));
+  }
+  if (r.saveTarget != null) {
+    const stopWord = r.saveStops === 0 ? 'no stop' : `${r.saveStops} stop${r.saveStops === 1 ? '' : 's'}`;
+    lines.push(`Fuel-saving target: ${r.saveTarget}${u}/lap or less for ${stopWord}`);
   }
   if (r.startedAtZero) lines[2] += ' · includes the lap started as the timer hit zero';
   const text = lines.join('\n');

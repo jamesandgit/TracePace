@@ -18,7 +18,7 @@ A race is timed (hours and minutes) or a fixed number of laps. On a timed race t
 
 The safety margin is extra laps of fuel. It sits with the race inputs, defaults to 1, and can be 0. It is the only fuel buffer, for a formation lap, a safety car, or an early stop. It does not change the race distance.
 
-Endurance uses tank capacity to set stint length and the minimum number of stops. The results list how much fuel to add at each stop. In Sprint the tank is optional and only warns you when the fuel will not fit. Sprint has no stops.
+Endurance uses tank capacity to set stint length and the minimum number of stops. The results list how much fuel to add at each stop. When a stop is planned, the results also show the fuel per lap that would drop one stop, for the same lap count. In Sprint the tank is optional and only warns you when the fuel will not fit. Sprint has no stops. If a tank is entered and the fuel will not fit, the results show the fuel per lap that would finish on that one tank.
 
 Fuel can be entered in litres or gallons. Switching units converts the numbers, and the choice is remembered.
 
