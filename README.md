@@ -22,13 +22,13 @@ Endurance uses tank capacity to set stint length and the minimum number of stops
 
 Fuel can be entered in litres or gallons. Switching units converts the numbers, and the choice is remembered.
 
-You can save a race as a car, track, and game combo and load it again from the Saved tab. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
+The last race on that device is remembered and restored the next time you open the calculator. You can also save a race as a car, track, and game combo and load it again from the Saved tab. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
 
 Light and dark follow the device.
 
 ## Saved data
 
-Saved races, custom lists, and the unit choice live in the browser's local storage on that device only. They are not synced. iPhone Safari may clear that storage after 7 days without use, unless you open the app from the home screen. The home screen install keeps a separate store, so save the race again from there if you want it kept.
+Saved races, the last race, custom lists, and the unit choice live in the browser's local storage on that device only. They are not synced. iPhone Safari may clear that storage after 7 days without use, unless you open the app from the home screen. The home screen install keeps a separate store, so save the race again from there if you want it kept.
 
 The Saved tab can export and import a JSON backup.
 
