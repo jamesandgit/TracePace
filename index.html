@@ -890,6 +890,33 @@ input  { font-family: var(--font); }
   gap: 8px;
   margin-top: 10px;
 }
+.stop-adds {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.stop-adds-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.stop-add-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
+.stop-add-row:first-of-type { border-top: none; padding-top: 0; }
+.stop-add-fuel {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
 .stint-leg {
   display: flex;
   align-items: center;
@@ -1536,6 +1563,12 @@ input  { font-family: var(--font); }
           <div class="stint-label">Stint breakdown</div>
           <div class="stint-bar" id="stint-bar"></div>
           <div class="stint-legend" id="stint-legend"></div>
+        </div>
+
+        <!-- Fuel to add at each endurance stop. Sprint has no stops. -->
+        <div class="stop-adds hidden" id="stop-adds">
+          <div class="stop-adds-label">Fuel to add at each stop</div>
+          <div id="stop-adds-list"></div>
         </div>
 
       </div>
@@ -2345,6 +2378,7 @@ function showIncomplete(missing) {
   document.getElementById('btn-save').classList.add('hidden');
   document.getElementById('btn-copy').classList.add('hidden');
   document.getElementById('result-warning').classList.add('hidden');
+  document.getElementById('stop-adds')?.classList.add('hidden');
   paintLiveFuel(null, missing && missing.length ? 'Enter ' + joinFields(missing) : 'Enter the race numbers');
   saveLastRace();
 }
@@ -2489,6 +2523,7 @@ function calculate(opts = {}) {
       </div>`;
     document.getElementById('result-summary').classList.add('hidden');
     document.getElementById('stint-section').classList.add('hidden');
+    document.getElementById('stop-adds').classList.add('hidden');
   } else {
     const sameStints = stintLapsList.every(n => n === stintLapsList[0]);
     const tankLaps = tank ? Math.floor(tank / fpl) : null;
@@ -2525,6 +2560,7 @@ function calculate(opts = {}) {
     sumEl.classList.remove('hidden');
 
     renderStintBar(stintLapsList, fpl);
+    renderStopAdds(stintLapsList, stintFuels, u);
   }
 
   // Sprint warning when the fuel needed exceeds the (optional) tank
@@ -2593,6 +2629,26 @@ function renderStintBar(lapsList, fpl) {
     li.innerHTML = `<div class="stint-dot" style="background:${col}"></div>S${i+1}: ${laps} laps — ~${fuel}${u}`;
     leg.appendChild(li);
   }
+}
+
+// Each stop fills the car for the stint it is about to run. Sprint has no stops.
+function renderStopAdds(stintLapsList, stintFuels, u) {
+  const wrap = document.getElementById('stop-adds');
+  const list = document.getElementById('stop-adds-list');
+  if (!wrap || !list) return;
+  const stops = stintFuels.slice(1);
+  if (!stops.length) {
+    wrap.classList.add('hidden');
+    list.innerHTML = '';
+    return;
+  }
+  let lap = 0;
+  list.innerHTML = stops.map((fuel, i) => {
+    lap += stintLapsList[i];
+    const nextLaps = stintLapsList[i + 1];
+    return `<div class="stop-add-row"><span>Stop ${i + 1} · after lap ${lap} · ${nextLaps} laps next</span><span class="stop-add-fuel">Add ${fuel} ${u}</span></div>`;
+  }).join('');
+  wrap.classList.remove('hidden');
 }
 
 // ════════════════════════════════
