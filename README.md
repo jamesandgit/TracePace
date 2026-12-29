@@ -12,6 +12,8 @@ Add it to your phone's home screen from the browser. It installs as an app and, 
 
 Sprint plans a single stint. Endurance plans stints, pit stops, and the time lost in the pits.
 
+The example race is filled in, and the fuel for the current inputs is shown straight away. Change a number and the fuel updates with it.
+
 A race is timed (hours and minutes) or a fixed number of laps. On a timed race the lap count rounds up to the lap the leader finishes after the timer, and includes one more lap if the time divides exactly by the lap time. On an endurance timed race, pit time loss shortens the green-flag time and can change that count.
 
 The safety margin is extra laps of fuel. It defaults to 1 and can be 0. It is the only fuel buffer, for a formation lap, a safety car, or an early stop. It does not change the race distance.
@@ -20,7 +22,7 @@ Endurance uses tank capacity to set stint length and the minimum number of stops
 
 Fuel can be entered in litres or gallons. Switching units converts the numbers, and the choice is remembered.
 
-You can save a calculated race as a car, track, and game combo and load it again from the Saved tab. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
+You can save a race as a car, track, and game combo and load it again from the Saved tab. The Manage tab edits those lists. Cars, tracks, and games start from a built-in set.
 
 Light and dark follow the device.
 
